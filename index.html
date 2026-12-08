@@ -315,6 +315,12 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>
+        </button>
+        <button id="btn-today" class="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-lg border border-theme btn-ghost">
+          Today
+        </button>
+      </div>
+
       <!-- Right: Sync Status, Theme Switcher, Privacy Veil, Settings -->
       <div class="flex items-center gap-1 sm:gap-1.5">
         <!-- Clickable GitHub Tasks Sync Status Pill -->
@@ -657,7 +663,7 @@
   <!-- ========================================================================
        SETTINGS, PRIVACY & DATA BACKUP MODAL
        ======================================================================== -->
-  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
     <div class="surface-card rounded-2xl max-w-lg w-full p-6 space-y-6 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
       <div class="flex items-center justify-between pb-3 border-b border-theme">
         <h2 class="font-editorial text-xl text-primary-theme">Sync, Privacy & Data</h2>
@@ -804,27 +810,33 @@
       'use strict';
 
       /* ----------------------------------------------------------------------
-         Constants & Isolated Storage Keys
+         Date Helpers
          ---------------------------------------------------------------------- */
-      const LEGACY_DATA_KEY = 'margin_app_v1_days';
-      const STORAGE_JOURNAL_KEY = 'margin_app_v1_journal'; // 100% local, NEVER synced
-      const STORAGE_TODOS_KEY = 'margin_app_v1_todos';     // local + optional GitHub sync
-      const STORAGE_SYNC_CFG_KEY = 'margin_app_v1_sync_cfg';
-      const STORAGE_PREFS_KEY = 'margin_app_v1_prefs';
-      const STORAGE_PIN_KEY = 'margin_app_v1_pin';
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
 
-      const MOODS = ['Calm', 'Focused', 'Grateful', 'Tired', 'Restless', 'Heavy'];
+      function getTodayKey() {
+        return formatDateKey(new Date());
+      }
 
-      const GENTLE_PROMPTS = [
-        'What is taking up the most quiet space in your mind right now?',
-        'Which small moment today felt genuinely grounding?',
-        'What is one thing you can let go of before tonight?',
-        'If today had a single honest sentence to summarize it, what would it be?',
-        'What gave you energy today, and what quietly drained it?',
-        'What are you avoiding right now, and what is the smallest first step?',
-        'Who or what made today slightly easier than it might have been?',
-        'What felt unfinished today that is okay to leave for tomorrow?'
-      ];
+      function parseDateKey(key) {
+        const [y, m, d] = String(key).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+
+      function shiftDateKey(key, deltaDays) {
+        const dt = parseDateKey(key);
+        dt.setDate(dt.getDate() + deltaDays);
+        return formatDateKey(dt);
+      }
+
+      function on(el, event, handler) {
+        if (el) el.addEventListener(event, handler);
+      }
 
       /* ----------------------------------------------------------------------
          Application State (Strictly Isolated Layers)
@@ -956,20 +968,22 @@
       function applyOfficeMode() {
         const office = isOfficeMode();
         document.body.classList.toggle('office-mode', office);
-        els.officeModeBadge.classList.toggle('hidden', !office);
-        els.localOnlyBadge.classList.toggle('hidden', office);
-        els.brandTitle.textContent = office ? 'Margin — Tasks' : 'Margin';
+        if (els.officeModeBadge) els.officeModeBadge.classList.toggle('hidden', !office);
+        if (els.localOnlyBadge) els.localOnlyBadge.classList.toggle('hidden', office);
+        if (els.brandTitle) els.brandTitle.textContent = office ? 'Margin — Tasks' : 'Margin';
         document.title = office ? 'Margin — Tasks' : 'Margin — Private Daily Journal & To-Do';
-        els.searchInput.placeholder = office ? 'Search tasks...' : 'Search journal & tasks...';
-        els.taskEmptyHint.textContent = office
-          ? 'Star up to 3 tasks as your Top Focus to keep your workday calm.'
-          : 'Star up to 3 tasks as your Top Focus, or click the pen icon on any task to reflect on it in your journal.';
+        if (els.searchInput) els.searchInput.placeholder = office ? 'Search tasks...' : 'Search journal & tasks...';
+        if (els.taskEmptyHint) {
+          els.taskEmptyHint.textContent = office
+            ? 'Star up to 3 tasks as your Top Focus to keep your workday calm.'
+            : 'Star up to 3 tasks as your Top Focus, or click the pen icon on any task to reflect on it in your journal.';
+        }
 
         if (office) {
           // Ensure no journal text is ever present in DOM while in Office Mode
-          els.anchorMorning.value = '';
-          els.anchorEvening.value = '';
-          els.journalEditor.value = '';
+          if (els.anchorMorning) els.anchorMorning.value = '';
+          if (els.anchorEvening) els.anchorEvening.value = '';
+          if (els.journalEditor) els.journalEditor.value = '';
         }
       }
 
@@ -1429,84 +1443,19 @@
         const todayKey = getTodayKey();
         const isToday = currentDateKey === todayKey;
 
-        const fullMonthDay = dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
         const weekday = dt.toLocaleDateString(undefined, { weekday: 'long' });
 
-        els.headerDateLabel.textContent = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-        els.headerDaySublabel.textContent = isToday ? `${weekday} · Today` : weekday;
-        els.journalHeading.textContent = `${weekday}, ${dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
-
-        els.btnToday.style.opacity = isToday ? '0.45' : '1';
-      }
-
-      /* ----------------------------------------------------------------------
-         Render Tasks & Carry-Over Logic
-         ---------------------------------------------------------------------- */
-      function findMostRecentUnfinishedTasks() {
-        const keys = Object.keys(todosData)
-          .filter(k => k < currentDateKey)
-          .sort()
-          .reverse();
-
-        for (const k of keys) {
-          const list = todosData[k];
-          if (Array.isArray(list)) {
-            const unfinished = list.filter(t => !t.deleted && !t.done);
-            if (unfinished.length > 0) {
-              return { fromDate: k, tasks: unfinished };
-            }
-          }
+        if (els.headerDateLabel) {
+          els.headerDateLabel.textContent = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
-        return null;
-      }
-
-      function renderCarryOverButton() {
-        const found = findMostRecentUnfinishedTasks();
-        if (!found) {
-          els.btnCarryOver.classList.add('hidden');
-          return;
+        if (els.headerDaySublabel) {
+          els.headerDaySublabel.textContent = isToday ? `${weekday} · Today` : weekday;
         }
-        const activeCurrent = getActiveDayTasks(currentDateKey);
-        const existingTexts = new Set(activeCurrent.map(t => t.text.trim().toLowerCase()));
-        const carryable = found.tasks.filter(t => !existingTexts.has(t.text.trim().toLowerCase()));
-
-        if (carryable.length === 0) {
-          els.btnCarryOver.classList.add('hidden');
-          return;
+        if (els.journalHeading) {
+          els.journalHeading.textContent = `${weekday}, ${dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
         }
-
-        els.carryOverLabel.textContent = `Carry Over (${carryable.length})`;
-        els.btnCarryOver.classList.remove('hidden');
-      }
-
-      function handleCarryOver() {
-        const found = findMostRecentUnfinishedTasks();
-        if (!found) return;
-        const currentList = getDayTasks(currentDateKey);
-        const existingTexts = new Set(currentList.filter(t => !t.deleted).map(t => t.text.trim().toLowerCase()));
-        let added = 0;
-
-        found.tasks.forEach(t => {
-          if (!existingTexts.has(t.text.trim().toLowerCase())) {
-            const now = Date.now();
-            currentList.push({
-              id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
-              text: t.text,
-              done: false,
-              focus: false,
-              createdAt: now,
-              updatedAt: now,
-              deleted: false
-            });
-            added++;
-          }
-        });
-
-        if (added > 0) {
-          saveTodosData(true);
-          renderTasks();
-          renderStats();
-          showToast(`Carried over ${added} unfinished task${added > 1 ? 's' : ''}.`);
+        if (els.btnToday) {
+          els.btnToday.style.opacity = isToday ? '0.45' : '1';
         }
       }
 
@@ -1921,23 +1870,302 @@
       function checkPinOnLoad() {
         if (isOfficeMode()) return;
         const pin = localStorage.getItem(STORAGE_PIN_KEY);
-        if (pin) {
-      function formatDayAsMarkdown(key) {
-        const jRec = journalData[key] || {};
-        const activeTasks = getActiveDayTasks(key);
-        const dt = parseDateKey(key);
-        const title = dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-        let md = `# ${title}\n\n`;
-        if (jRec.mood) md += `**Mood:** ${jRec.mood}\n\n`;
-        if (jRec.morning && jRec.morning.trim()) md += `**Morning Intention:** ${jRec.morning.trim()}\n\n`;
-        if (jRec.evening && jRec.evening.trim()) md += `**Evening Takeaway:** ${jRec.evening.trim()}\n\n`;
-        if (activeTasks.length > 0) {
-          md += `## Daily Action\n`;
-          activeTasks.forEach(t => {
-            md += `- [${t.done ? 'x' : ' '}] ${t.focus ? '★ ' : ''}${t.text}\n`;
-          });
-          md += `\n`;
+        if (pin && els.pinLockOverlay) {
+          document.body.classList.add('veil-active');
+          els.pinLockOverlay.classList.remove('hidden');
+          els.pinLockOverlay.classList.add('flex');
+          if (els.pinUnlockInput) {
+            els.pinUnlockInput.value = '';
+            els.pinUnlockInput.focus();
+          }
         }
+      }
+
+      function attemptPinUnlock() {
+        const savedPin = localStorage.getItem(STORAGE_PIN_KEY);
+        const entered = els.pinUnlockInput ? els.pinUnlockInput.value.trim() : '';
+        if (entered === savedPin) {
+          document.body.classList.remove('veil-active');
+          if (els.pinLockOverlay) {
+            els.pinLockOverlay.classList.add('hidden');
+            els.pinLockOverlay.classList.remove('flex');
+          }
+          if (els.pinUnlockError) els.pinUnlockError.classList.add('hidden');
+        } else {
+          if (els.pinUnlockError) els.pinUnlockError.classList.remove('hidden');
+          if (els.pinUnlockInput) {
+            els.pinUnlockInput.value = '';
+            els.pinUnlockInput.focus();
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Exports & Backups
+         ---------------------------------------------------------------------- */
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function formatDayAsMarkdown(key) {
+      function openSettingsModal(focusSyncSection = false) {
+        populateSettingsModal();
+        if (!els.settingsModal) return;
+        els.settingsModal.classList.remove('hidden');
+        els.settingsModal.classList.add('flex');
+
+        if (focusSyncSection) {
+          const syncSection = document.getElementById('sync-settings-section');
+          if (syncSection) {
+            setTimeout(() => {
+              syncSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              syncSection.style.transition = 'box-shadow 0.35s ease';
+              syncSection.style.boxShadow = '0 0 0 2px var(--accent)';
+              syncSection.style.borderRadius = '12px';
+              setTimeout(() => {
+                syncSection.style.boxShadow = 'none';
+              }, 1200);
+            }, 60);
+          }
+        }
+      }
+
+      function closeSettingsModal() {
+        if (!els.settingsModal) return;
+        els.settingsModal.classList.add('hidden');
+        els.settingsModal.classList.remove('flex');
+      }
+
+      /* ----------------------------------------------------------------------
+         Event Listeners
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Settings Modal & Sync Status Button (bound first & defensively)
+        on(els.btnOpenSettings, 'click', () => openSettingsModal(false));
+        on(els.btnSyncStatus, 'click', () => openSettingsModal(true));
+        on(els.btnCloseSettings, 'click', closeSettingsModal);
+        on(els.settingsModal, 'click', (e) => {
+          if (e.target === els.settingsModal) closeSettingsModal();
+        });
+
+        // Sidebar & Window Resize
+        on(els.btnToggleSidebar, 'click', toggleSidebar);
+        on(els.sidebarBackdrop, 'click', closeMobileSidebar);
+        window.addEventListener('resize', applySidebarState);
+
+        // Date Navigation
+        on(els.btnPrevDay, 'click', () => navigateToDate(shiftDateKey(currentDateKey, -1)));
+        on(els.btnNextDay, 'click', () => navigateToDate(shiftDateKey(currentDateKey, 1)));
+        on(els.btnToday, 'click', () => navigateToDate(getTodayKey()));
+        on(els.btnTodayMobile, 'click', () => {
+          navigateToDate(getTodayKey());
+          closeMobileSidebar();
+        });
+
+        // Theme Switcher
+        els.themeBtns.forEach(btn => {
+          on(btn, 'click', () => applyTheme(btn.getAttribute('data-theme-btn')));
+        });
+
+        // Calendar Navigation
+        on(els.btnCalPrev, 'click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+          renderCalendar();
+        });
+        on(els.btnCalNext, 'click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+          renderCalendar();
+        });
+
+        // Search
+        on(els.searchInput, 'input', handleSearch);
+        on(els.btnClearSearch, 'click', () => {
+          if (els.searchInput) els.searchInput.value = '';
+          handleSearch();
+        });
+
+        // Tasks
+        on(els.taskForm, 'submit', (e) => {
+          e.preventDefault();
+          const text = els.taskInput ? els.taskInput.value.trim() : '';
+          if (!text) return;
+          const now = Date.now();
+          const list = getDayTasks(currentDateKey);
+          list.push({
+            id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+            text,
+            done: false,
+            focus: false,
+            createdAt: now,
+            updatedAt: now,
+            deleted: false
+          });
+          if (els.taskInput) els.taskInput.value = '';
+          saveTodosData(true);
+          renderTasks();
+          renderStats();
+        });
+
+        on(els.btnCarryOver, 'click', handleCarryOver);
+
+        // Micro-Anchors & Journal
+        on(els.btnToggleAnchors, 'click', () => {
+          prefs.anchorsOpen = !prefs.anchorsOpen;
+          savePrefs();
+          applyAnchorsVisibility();
+        });
+
+        on(els.anchorMorning, 'input', handleJournalInput);
+        on(els.anchorEvening, 'input', handleJournalInput);
+        on(els.journalEditor, 'input', () => {
+          autoExpandTextarea();
+          handleJournalInput();
+        });
+
+        // Gentle Prompt
+        on(els.btnGentlePrompt, 'click', () => {
+          currentPromptIndex = (currentPromptIndex + 1) % GENTLE_PROMPTS.length;
+          if (els.promptText) els.promptText.textContent = GENTLE_PROMPTS[currentPromptIndex];
+          if (els.promptBanner) els.promptBanner.classList.remove('hidden');
+        });
+
+        on(els.btnDismissPrompt, 'click', () => {
+          if (els.promptBanner) els.promptBanner.classList.add('hidden');
+        });
+
+        on(els.btnInsertPrompt, 'click', () => {
+          const prompt = GENTLE_PROMPTS[currentPromptIndex];
+          if (!prompt || !els.journalEditor) return;
+          const editor = els.journalEditor;
+          const val = editor.value;
+          const prefix = val.length > 0 && !val.endsWith('\n') ? '\n\n' : (val.length > 0 && !val.endsWith('\n\n') ? '\n' : '');
+          editor.value = val + prefix + prompt + '\n';
+          autoExpandTextarea();
+          handleJournalInput();
+          if (els.promptBanner) els.promptBanner.classList.add('hidden');
+          editor.focus();
+          editor.setSelectionRange(editor.value.length, editor.value.length);
+        });
+
+        // Privacy Veil
+        on(els.btnPrivacyVeil, 'click', showPrivacyVeil);
+        on(els.btnResumeVeil, 'click', hidePrivacyVeil);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (els.settingsModal && !els.settingsModal.classList.contains('hidden')) {
+              closeSettingsModal();
+              return;
+            }
+            if (isOfficeMode()) return;
+            if (els.pinLockOverlay && !els.pinLockOverlay.classList.contains('hidden')) return;
+            if (els.privacyVeilOverlay && els.privacyVeilOverlay.classList.contains('hidden')) {
+              showPrivacyVeil();
+            } else {
+              hidePrivacyVeil();
+            }
+          }
+        });
+
+        // PIN Lock Screen
+        on(els.btnPinUnlock, 'click', attemptPinUnlock);
+        on(els.pinUnlockInput, 'keydown', (e) => {
+          if (e.key === 'Enter') attemptPinUnlock();
+        });
+
+        // Office Mode Toggle
+        on(els.toggleOfficeMode, 'change', () => {
+          prefs.officeMode = els.toggleOfficeMode.checked;
+          savePrefs();
+          if (!isOfficeMode()) {
+            try {
+              const rawJournal = localStorage.getItem(STORAGE_JOURNAL_KEY);
+              journalData = rawJournal ? JSON.parse(rawJournal) : {};
+            } catch (e) {
+              journalData = {};
+            }
+          } else {
+            journalData = {};
+          }
+          applyOfficeMode();
+          navigateToDate(currentDateKey);
+          showToast(isOfficeMode() ? 'Office Mode enabled (Tasks Only).' : 'Full Journal + Tasks Mode enabled.');
+        });
+
+        // GitHub Split-Sync Controls
+        on(els.btnTestSync, 'click', async () => {
+          const owner = els.ghOwner ? els.ghOwner.value.trim() : '';
+          const repo = els.ghRepo ? els.ghRepo.value.trim() : '';
+          const branch = (els.ghBranch ? els.ghBranch.value.trim() : '') || 'main';
+          const path = (els.ghPath ? els.ghPath.value.trim() : '') || 'todos.json';
+          const token = els.ghToken ? els.ghToken.value.trim() : '';
+
+          if (!owner || !repo || !token) {
+            if (els.ghSyncError) {
+              els.ghSyncError.textContent = 'Please enter your GitHub username, private repository name, and Fine-Grained PAT.';
+              els.ghSyncError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          syncCfg = { owner, repo, branch, path, token };
+          saveSyncCfg();
+          if (els.btnDisconnectSync) els.btnDisconnectSync.classList.remove('hidden');
+          await syncTodosWithGitHub({ pushChanges: true, showSuccessToast: true });
+        });
+
+        on(els.btnDisconnectSync, 'click', () => {
+          syncCfg = { owner: '', repo: '', branch: 'main', path: 'todos.json', token: '' };
+          remoteSha = null;
+          localStorage.removeItem(STORAGE_SYNC_CFG_KEY);
+          populateSettingsModal();
+          setSyncStatus('local', 'Tasks: Local Only');
+          showToast('Disconnected GitHub Sync. Tasks remain stored locally.');
+        });
+
+        // Auto-pull when tab regains focus (throttled to 15s)
+        window.addEventListener('focus', () => {
+          if (!isSyncConfigured()) return;
+          const now = Date.now();
+          if (now - lastFocusPullAt > 15000) {
+            lastFocusPullAt = now;
+            syncTodosWithGitHub({ pushChanges: false, showSuccessToast: false });
+          }
+        });
+
+        on(els.btnSavePin, 'click', () => {
+          const val = els.pinSetInput ? els.pinSetInput.value.trim() : '';
+          if (!/^\d{4}$/.test(val)) {
+            showToast('Please enter a 4-digit numeric PIN.');
+            return;
+          }
+          localStorage.setItem(STORAGE_PIN_KEY, val);
+          if (els.pinSetInput) els.pinSetInput.value = '';
+          updatePinSettingsUI();
+          showToast('Local 4-digit PIN saved.');
+        });
+
+        on(els.btnRemovePin, 'click', () => {
+          localStorage.removeItem(STORAGE_PIN_KEY);
+          updatePinSettingsUI();
+          showToast('Local PIN removed.');
+        });
+
+        // Exports & Import
+        on(els.btnQuickExportMd, 'click', exportCurrentDayMarkdown);
+        on(els.btnExportDayMd, 'click', exportCurrentDayMarkdown);
+        on(els.btnExportAllMd, 'click', exportFullJournalMarkdown);
+        on(els.btnExportJson, 'click', exportBackupJson);
+        on(els.inputImportJson, 'change', handleImportJson);
+      }
         if (jRec.journal && jRec.journal.trim()) {
           md += `## Journal\n\n${jRec.journal.trim()}\n`;
         }
