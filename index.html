@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Margin — Private Daily Journal & To-Do</title>
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       Theme Design Tokens (Paper, Sepia, Night)
+       ========================================================================== */
+    :root,
+    [data-theme="paper"] {
+      --bg-app: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFE9;
+      --bg-hover: #ECE7DF;
+      --text-primary: #242320;
+      --text-secondary: #5C5852;
+      --text-muted: #8C867D;
+      --border-subtle: #E6E0D6;
+      --border-strong: #D4CCC0;
+      --accent: #5A6B5C;
+      --accent-soft: #EBF0EB;
+      --accent-warm: #B07D52;
+      --accent-warm-soft: #F6EFE8;
+      --danger: #B44C43;
+      --shadow-soft: 0 2px 12px rgba(36, 35, 32, 0.04);
+      --shadow-modal: 0 20px 50px rgba(36, 35, 32, 0.14);
+    }
+
+    [data-theme="sepia"] {
+      --bg-app: #F3ECD8;
+      --bg-surface: #F8F3E6;
+      --bg-subtle: #EAE0C8;
+      --bg-hover: #E2D6BA;
+      --text-primary: #332B22;
+      --text-secondary: #635748;
+      --text-muted: #8F816E;
+      --border-subtle: #DFD3B8;
+      --border-strong: #CBBBA0;
+      --accent: #6B705C;
+      --accent-soft: #E5E3D3;
+      --accent-warm: #A46A3C;
+      --accent-warm-soft: #EDE2CF;
+      --danger: #A6443C;
+      --shadow-soft: 0 2px 12px rgba(51, 43, 34, 0.05);
+      --shadow-modal: 0 20px 50px rgba(51, 43, 34, 0.18);
+    }
+
+    [data-theme="night"] {
+      --bg-app: #181A1B;
+      --bg-surface: #1F2224;
+      --bg-subtle: #272B2E;
+      --bg-hover: #303539;
+      --text-primary: #E6E2DA;
+      --text-secondary: #ABA59B;
+      --text-muted: #75716A;
+      --border-subtle: #2E3236;
+      --border-strong: #3E4449;
+      --accent: #8AA38D;
+      --accent-soft: #263027;
+      --accent-warm: #D09E72;
+      --accent-warm-soft: #312921;
+      --danger: #D46A62;
+      --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       Base Typography & Layout
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Surface & Border Utility Classes */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+    }
+    .border-theme {
+      border-color: var(--border-subtle);
+    }
+    .text-primary-theme {
+      color: var(--text-primary);
+    }
+    .text-secondary-theme {
+      color: var(--text-secondary);
+    }
+    .text-muted-theme {
+      color: var(--text-muted);
+    }
+
+    /* Interactive Elements */
+    .btn-ghost {
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover {
+      opacity: 0.92;
+    }
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    /* Custom Checkbox */
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 5px;
+      background-color: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .task-checkbox:hover {
+      border-color: var(--accent);
+    }
+    .task-checkbox:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    .task-checkbox:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #FFFFFF;
+      border-width: 0 1.8px 1.8px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+
+    /* Strikethrough animation */
+    .task-text {
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .task-completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    /* Mood Pills */
+    .mood-pill {
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background-color: transparent;
+      transition: all 0.15s ease;
+    }
+    .mood-pill:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .mood-pill.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Auto-expanding journal textarea */
+    #journal-editor {
+      resize: none;
+      overflow: hidden;
+      min-height: 360px;
+      line-height: 1.85;
+      background: transparent;
+      color: var(--text-primary);
+    }
+    #journal-editor:focus {
+      outline: none;
+    }
+    #journal-editor::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    /* Privacy Veil Blur Transition */
+    #app-shell {
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    body.veil-active #app-shell {
+      filter: blur(22px);
+      opacity: 0.15;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Office Mode Centered Layout */
+    body.office-mode #journal-panel,
+    body.office-mode .journal-only {
+      display: none !important;
+    }
+    body.office-mode #workspace-grid {
+      display: flex;
+      justify-content: center;
+    }
+    body.office-mode #tasks-panel {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* Sidebar Drawer on Mobile */
+    @media (max-width: 1023px) {
+      #sidebar {
+        position: fixed;
+        top: 57px;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        width: 290px;
+        transform: translateX(-100%);
+        transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        box-shadow: var(--shadow-modal);
+      }
+      #sidebar.mobile-open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       APP SHELL (Blurred when Privacy Veil or PIN Lock is active)
+       ======================================================================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-30 border-b border-theme px-4 sm:px-6 h-14 flex items-center justify-between gap-2" style="background-color: var(--bg-app);">
+      <!-- Left: Sidebar Toggle & Brand -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-toggle-sidebar" title="Toggle Sidebar" class="btn-ghost p-2 rounded-lg" aria-label="Toggle Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+          </svg>
+        </button>
+        <div class="flex items-baseline gap-2">
+          <span id="brand-title" class="font-editorial text-xl font-semibold tracking-tight text-primary-theme">Margin</span>
+          <span id="office-mode-badge" class="hidden inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">
+            Office Mode
+          </span>
+          <span id="local-only-badge" class="hidden md:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full surface-subtle text-muted-theme cursor-help" title="100% Local Journal — Everything you write in your journal is stored strictly in this browser's localStorage. Zero servers, zero tracking.">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            Journal: Local Only
+          </span>
+        </div>
+      </div>
+
+      <!-- Center: Unified Date Navigator -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <button id="btn-prev-day" title="Previous Day" class="btn-ghost p-1.5 sm:p-2 rounded-lg" aria-label="Previous Day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <div class="text-center min-w-[130px] sm:min-w-[180px]">
+          <div id="header-date-label" class="text-sm sm:text-base font-medium text-primary-theme leading-tight"></div>
+          <div id="header-day-sublabel" class="text-[11px] text-muted-theme"></div>
+        </div>
+        <button id="btn-next-day" title="Next Day" class="btn-ghost p-1.5 sm:p-2 rounded-lg" aria-label="Next Day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+      <!-- Right: Sync Status, Theme Switcher, Privacy Veil, Settings -->
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <!-- Clickable GitHub Tasks Sync Status Pill -->
+        <button id="btn-sync-status" title="Configure or trigger Tasks-Only GitHub Sync" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-theme btn-ghost">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--text-muted);"></span>
+          <span id="sync-status-text" class="hidden sm:inline">Tasks: Local Only</span>
+        </button>
+
+        <!-- Theme Toggle Pill -->
+        <div class="hidden sm:flex items-center p-0.5 rounded-lg surface-subtle border border-theme" role="group" aria-label="Theme">
+          <button data-theme-btn="paper" class="theme-btn text-xs px-2.5 py-1 rounded-md transition-all" title="Paper Theme">Paper</button>
+          <button data-theme-btn="sepia" class="theme-btn text-xs px-2.5 py-1 rounded-md transition-all" title="Sepia Theme">Sepia</button>
+          <button data-theme-btn="night" class="theme-btn text-xs px-2.5 py-1 rounded-md transition-all" title="Night Theme">Night</button>
+        </div>
+
+        <!-- Privacy Veil Button -->
+        <button id="btn-privacy-veil" title="Privacy Veil (Press Esc)" class="journal-only btn-ghost p-2 rounded-lg flex items-center gap-1.5 text-xs font-medium" aria-label="Privacy Veil">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+          </svg>
+          <span class="hidden xl:inline">Veil</span>
+        </button>
+
+        <!-- Settings & Data Backup Button -->
+        <button id="btn-open-settings" title="Privacy, Passcode & Backup" class="btn-ghost p-2 rounded-lg" aria-label="Settings">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Backdrop for Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 hidden lg:hidden"></div>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <div class="flex-1 flex min-h-0 relative">
+
+      <!-- ====================================================================
+           COLUMN 1: COLLAPSIBLE LEFT SIDEBAR (Calendar, Local Search, Summary)
+           ==================================================================== -->
+      <aside id="sidebar" class="w-72 shrink-0 border-r border-theme flex flex-col overflow-y-auto p-4 gap-6" style="background-color: var(--bg-app);">
+        
+        <!-- Mobile-only Today & Theme Controls -->
+        <div class="flex sm:hidden items-center justify-between gap-2 pb-3 border-b border-theme">
+          <button id="btn-today-mobile" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-theme btn-ghost">Jump to Today</button>
+          <div class="flex items-center p-0.5 rounded-lg surface-subtle border border-theme">
+            <button data-theme-btn="paper" class="theme-btn text-[11px] px-2 py-1 rounded">Paper</button>
+            <button data-theme-btn="sepia" class="theme-btn text-[11px] px-2 py-1 rounded">Sepia</button>
+            <button data-theme-btn="night" class="theme-btn text-[11px] px-2 py-1 rounded">Night</button>
+          </div>
+        </div>
+
+        <!-- Local Search -->
+        <div>
+          <div class="relative">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-theme pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              id="local-search-input"
+              type="text"
+              placeholder="Search journal & tasks..."
+              class="w-full pl-9 pr-8 py-2 text-xs rounded-lg surface-card text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1"
+              style="--tw-ring-color: var(--accent);"
+            />
+            <button id="btn-clear-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-muted-theme hover:text-primary-theme p-1" aria-label="Clear search">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <!-- Search Results Container -->
+          <div id="search-results" class="hidden mt-2 space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Compact Monthly Calendar -->
+        <div>
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 id="calendar-month-label" class="text-xs font-semibold uppercase tracking-wider text-secondary-theme"></h2>
+            <div class="flex items-center gap-1">
+              <button id="btn-cal-prev" class="btn-ghost p-1 rounded" aria-label="Previous Month">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+              </button>
+              <button id="btn-cal-next" class="btn-ghost p-1 rounded" aria-label="Next Month">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-muted-theme mb-1.5">
+            <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+
+          <!-- Calendar Legend -->
+          <div class="flex items-center justify-center gap-4 mt-3 text-[10px] text-muted-theme">
+            <span class="journal-only flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-warm);"></span>
+              Journal
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+              Tasks done
+            </span>
+          </div>
+        </div>
+
+        <!-- Quiet Consistency Summary -->
+        <div class="mt-auto pt-4 border-t border-theme space-y-2">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-muted-theme">Quiet Rhythm</div>
+          <div class="surface-subtle rounded-xl p-3 space-y-1.5 text-xs text-secondary-theme">
+            <div class="journal-only flex items-center justify-between">
+              <span>Entries this month</span>
+              <span id="stat-month-entries" class="font-semibold text-primary-theme">0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Tasks completed today</span>
+              <span id="stat-today-tasks" class="font-semibold text-primary-theme">0 / 0</span>
+            </div>
+          </div>
+          <p id="sidebar-privacy-note" class="text-[11px] text-muted-theme leading-relaxed px-0.5">
+            Journal stays 100% local in this browser. Tasks can optionally sync via your private GitHub repo.
+          </p>
+        </div>
+      </aside>
+
+      <!-- ====================================================================
+           MAIN CONTENT AREA: DAILY ACTION (TO-DO) + PRIVATE JOURNAL
+           ==================================================================== -->
+      <main class="flex-1 min-w-0 overflow-y-auto">
+        <div id="workspace-grid" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+          <!-- ================================================================
+               COLUMN 2: DAILY ACTION (TO-DO PANEL) — 4 cols on desktop
+               ================================================================ -->
+          <section id="tasks-panel" class="lg:col-span-5 xl:col-span-4 space-y-4">
+            <div class="surface-card rounded-2xl p-5">
+              <!-- Panel Header -->
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-semibold tracking-tight text-primary-theme">Daily Action</h2>
+                  <p id="task-progress-text" class="text-xs text-muted-theme mt-0.5">No tasks yet</p>
+                </div>
+                <!-- Carry Over Unfinished Button (auto-shown when previous unfinished tasks exist) -->
+                <button id="btn-carry-over" class="hidden text-xs px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1" style="background-color: var(--accent-warm-soft); color: var(--accent-warm);" title="Pull unfinished tasks from your most recent previous day">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                  </svg>
+                  <span id="carry-over-label">Carry Over</span>
+                </button>
+              </div>
+
+              <!-- Subtle Progress Bar -->
+              <div class="w-full h-1.5 rounded-full surface-subtle overflow-hidden mb-4">
+                <div id="task-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+              </div>
+
+              <!-- Quick-Add Task Input -->
+              <form id="task-form" class="flex items-center gap-2 mb-4">
+                <input
+                  id="task-input"
+                  type="text"
+                  placeholder="Add an intention or task..."
+                  autocomplete="off"
+                  class="flex-1 text-sm px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1"
+                  style="--tw-ring-color: var(--accent);"
+                />
+                <button type="submit" class="btn-accent px-3 py-2 rounded-xl text-xs font-medium shrink-0" aria-label="Add Task">
+                  Add
+                </button>
+              </form>
+
+              <!-- Task List -->
+              <ul id="task-list" class="space-y-1.5"></ul>
+
+              <!-- Empty State -->
+              <div id="task-empty-state" class="py-6 text-center text-xs text-muted-theme">
+                <p>What matters most today?</p>
+                <p id="task-empty-hint" class="mt-1 opacity-75">Star up to 3 tasks as your Top Focus, or click the pen icon on any task to reflect on it in your journal.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               COLUMN 3: PRIVATE JOURNAL PANEL — 7/8 cols on desktop
+               ================================================================ -->
+          <section id="journal-panel" class="lg:col-span-7 xl:col-span-8 space-y-4">
+            <div class="surface-card rounded-2xl p-6 sm:p-8 lg:p-10">
+
+              <!-- Top Row: Journal Heading + Local Only Badge + Micro-Anchor Toggle + Save Status -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-theme">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h1 id="journal-heading" class="font-editorial text-2xl sm:text-3xl font-normal text-primary-theme"></h1>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full surface-subtle text-muted-theme" title="Your journal is stored exclusively in this browser's localStorage and is never included in any GitHub sync.">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    Local Only · Never Synced
+                  </span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button id="btn-toggle-anchors" class="text-xs text-muted-theme hover:text-primary-theme flex items-center gap-1 transition-colors">
+                    <span id="anchors-toggle-text">Hide Anchors</span>
+                    <svg id="anchors-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                  </button>
+                  <span id="save-status" class="text-[11px] text-muted-theme flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+                    Saved locally
+                  </span>
+                </div>
+              </div>
+
+              <!-- Collapsible Micro-Anchors (Morning Intention & Evening Takeaway) -->
+              <div id="micro-anchors-section" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                <div class="surface-subtle rounded-xl px-3.5 py-2.5">
+                  <label for="anchor-morning" class="block text-[10px] font-semibold uppercase tracking-wider text-muted-theme mb-1">
+                    Morning Intention
+                  </label>
+                  <input
+                    id="anchor-morning"
+                    type="text"
+                    placeholder="One quiet focus for today..."
+                    class="w-full bg-transparent text-sm font-editorial text-primary-theme placeholder:text-muted-theme/70 focus:outline-none"
+                  />
+                </div>
+                <div class="surface-subtle rounded-xl px-3.5 py-2.5">
+                  <label for="anchor-evening" class="block text-[10px] font-semibold uppercase tracking-wider text-muted-theme mb-1">
+                    Evening Takeaway
+                  </label>
+                  <input
+                    id="anchor-evening"
+                    type="text"
+                    placeholder="One thing worth remembering..."
+                    class="w-full bg-transparent text-sm font-editorial text-primary-theme placeholder:text-muted-theme/70 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Mood / Energy Pills & Gentle Prompt Trigger -->
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div id="mood-pills" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Energy or mood">
+                  <!-- Populated via JS -->
+                </div>
+                <button id="btn-gentle-prompt" class="text-xs px-2.5 py-1 rounded-full border border-theme btn-ghost flex items-center gap-1.5" title="Cycle through grounded reflection prompts">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+                  </svg>
+                  Gentle Prompt
+                </button>
+              </div>
+
+              <!-- Active Gentle Prompt Banner (hidden until clicked) -->
+              <div id="prompt-banner" class="hidden mb-5 px-4 py-3 rounded-xl flex items-center justify-between gap-3" style="background-color: var(--accent-soft);">
+                <p id="prompt-text" class="font-editorial italic text-sm text-primary-theme"></p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="btn-insert-prompt" class="text-xs font-medium px-2.5 py-1 rounded-lg btn-accent">Insert</button>
+                  <button id="btn-dismiss-prompt" class="text-xs p-1 text-muted-theme hover:text-primary-theme" aria-label="Dismiss prompt">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Distraction-Free Freeform Writing Area -->
+              <textarea
+                id="journal-editor"
+                class="w-full font-editorial text-base sm:text-lg"
+                placeholder="Write freely. Nothing here leaves your device..."
+              ></textarea>
+
+              <!-- Subtle Footer: Word Count & Quick Markdown Export -->
+              <div class="mt-4 pt-3 border-t border-theme flex items-center justify-between text-xs text-muted-theme">
+                <span id="word-count">0 words</span>
+                <button id="btn-quick-export-md" class="hover:text-primary-theme transition-colors">
+                  Export day (.md)
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PRIVACY VEIL OVERLAY (Triggered by button or Esc key)
+       ======================================================================== -->
+  <div id="privacy-veil-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center" style="background-color: var(--bg-app);">
+    <div class="max-w-sm space-y-5">
+      <div class="w-12 h-12 mx-auto rounded-full surface-subtle flex items-center justify-center text-muted-theme">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="font-editorial text-2xl text-primary-theme">Margin is veiled</h2>
+        <p class="text-xs text-muted-theme mt-1.5">Your thoughts are hidden from view.</p>
+      </div>
+      <button id="btn-resume-veil" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-medium">
+        Resume Writing
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LOCAL PASSCODE LOCK SCREEN
+       ======================================================================== -->
+  <div id="pin-lock-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center" style="background-color: var(--bg-app);">
+    <div class="surface-card rounded-2xl p-8 max-w-xs w-full space-y-5">
+      <div>
+        <h2 class="font-editorial text-2xl text-primary-theme">Margin</h2>
+        <p class="text-xs text-muted-theme mt-1">Enter your 4-digit local PIN</p>
+      </div>
+      <input
+        id="pin-unlock-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="••••"
+        class="w-full text-center tracking-[0.6em] text-2xl py-3 rounded-xl surface-subtle text-primary-theme focus:outline-none focus:ring-1"
+        style="--tw-ring-color: var(--accent);"
+      />
+      <p id="pin-unlock-error" class="hidden text-xs" style="color: var(--danger);">Incorrect PIN. Please try again.</p>
+      <button id="btn-pin-unlock" class="w-full btn-accent py-2.5 rounded-xl text-sm font-medium">
+        Unlock
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SETTINGS, PRIVACY & DATA BACKUP MODAL
+       ======================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+    <div class="surface-card rounded-2xl max-w-lg w-full p-6 space-y-6 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-center justify-between pb-3 border-b border-theme">
+        <h2 class="font-editorial text-xl text-primary-theme">Sync, Privacy & Data</h2>
+        <button id="btn-close-settings" class="btn-ghost p-1.5 rounded-lg" aria-label="Close Settings">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Privacy Assurance -->
+      <div class="surface-subtle rounded-xl p-3.5 text-xs text-secondary-theme leading-relaxed">
+        <strong class="text-primary-theme">Strict Split-Storage:</strong> Your journal is stored 100% locally in this browser and <em>never</em> leaves your device. Only your To-Do list is synced if you connect a private GitHub repository below.
+      </div>
+
+      <!-- Office Mode Toggle -->
+      <div id="sync-settings-section" class="space-y-4">
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-theme">
+          <div>
+            <div class="text-sm font-medium text-primary-theme">Office Mode (Tasks Only)</div>
+            <p class="text-[11px] text-muted-theme mt-0.5">Hides the journal completely and never loads journal text. Tip: bookmark with <code class="px-1 py-0.5 rounded surface-subtle">?mode=office</code>.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggle-office-mode" type="checkbox" class="sr-only peer" />
+            <div class="w-10 h-5 rounded-full surface-subtle border border-theme peer-checked:bg-[#5A6B5C] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- GitHub Split-Sync (Tasks Only) -->
+        <div class="space-y-3 pt-2 border-t border-theme">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-theme">GitHub Split-Sync (Tasks Only)</h3>
+            <span id="modal-sync-badge" class="text-[11px] text-muted-theme">Not connected</span>
+          </div>
+
+          <!-- Collapsible 2-min Setup Guide -->
+          <details class="surface-subtle rounded-xl p-3 text-xs text-secondary-theme">
+            <summary class="cursor-pointer font-medium text-primary-theme select-none">How to set up (2 mins)</summary>
+            <ol class="list-decimal list-inside mt-2 space-y-1.5 leading-relaxed text-[11px]">
+              <li>Create a new <strong>Private</strong> repository on GitHub (e.g., <code class="px-1 rounded bg-black/5">margin-tasks</code>). Initialize it with a README or leave it empty.</li>
+              <li>Go to GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li>
+              <li>Click <strong>Generate new token</strong>, select <strong>Only select repositories</strong>, and pick your private tasks repo.</li>
+              <li>Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>. Generate and paste the token below.</li>
+              <li>Your token stays strictly in this browser's localStorage. Only <code class="px-1 rounded bg-black/5">todos.json</code> is ever synced.</li>
+            </ol>
+          </details>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="gh-owner" class="block text-[11px] text-muted-theme mb-1">GitHub Username</label>
+              <input id="gh-owner" type="text" placeholder="e.g. octocat" autocomplete="off" class="w-full text-xs px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+            </div>
+            <div>
+              <label for="gh-repo" class="block text-[11px] text-muted-theme mb-1">Private Repository</label>
+              <input id="gh-repo" type="text" placeholder="e.g. margin-tasks" autocomplete="off" class="w-full text-xs px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+            </div>
+            <div>
+              <label for="gh-branch" class="block text-[11px] text-muted-theme mb-1">Branch</label>
+              <input id="gh-branch" type="text" placeholder="main" value="main" autocomplete="off" class="w-full text-xs px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+            </div>
+            <div>
+              <label for="gh-path" class="block text-[11px] text-muted-theme mb-1">File Path</label>
+              <input id="gh-path" type="text" placeholder="todos.json" value="todos.json" autocomplete="off" class="w-full text-xs px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+            </div>
+          </div>
+
+          <div>
+            <label for="gh-token" class="block text-[11px] text-muted-theme mb-1">Fine-Grained Personal Access Token</label>
+            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full text-xs px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+          </div>
+
+          <p id="gh-sync-error" class="hidden text-xs leading-snug" style="color: var(--danger);"></p>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-test-sync" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-medium">Test & Sync Now</button>
+            <button id="btn-disconnect-sync" type="button" class="hidden text-xs px-3 py-2 rounded-xl border border-theme btn-ghost" style="color: var(--danger);">Disconnect</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local 4-Digit PIN Lock (Journal Only) -->
+      <div class="journal-only space-y-2.5 pt-3 border-t border-theme">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-theme">Local Passcode Lock</h3>
+        <div id="pin-status-row" class="flex items-center justify-between gap-2">
+          <span id="pin-status-label" class="text-sm text-secondary-theme">No PIN set</span>
+          <button id="btn-remove-pin" class="hidden text-xs px-2.5 py-1 rounded-lg border border-theme hover:opacity-80" style="color: var(--danger);">Remove PIN</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="pin-set-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="4-digit PIN"
+            class="flex-1 text-sm px-3 py-2 rounded-xl surface-subtle text-primary-theme placeholder:text-muted-theme focus:outline-none focus:ring-1"
+            style="--tw-ring-color: var(--accent);"
+          />
+          <button id="btn-save-pin" class="btn-accent px-4 py-2 rounded-xl text-xs font-medium">Set PIN</button>
+        </div>
+      </div>
+
+      <!-- Export & Backup (Journal Only) -->
+      <div class="journal-only space-y-2.5 pt-3 border-t border-theme">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-theme">Export & Backup</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-export-json" class="text-xs font-medium px-3 py-2.5 rounded-xl border border-theme btn-ghost text-left flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Backup All (.json)
+          </button>
+          <label class="text-xs font-medium px-3 py-2.5 rounded-xl border border-theme btn-ghost text-left flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            Restore (.json)
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-export-day-md" class="text-xs font-medium px-3 py-2.5 rounded-xl border border-theme btn-ghost text-left flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            Current Day (.md)
+          </button>
+          <button id="btn-export-all-md" class="text-xs font-medium px-3 py-2.5 rounded-xl border border-theme btn-ghost text-left flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+            Full Journal (.md)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-medium surface-card text-primary-theme opacity-0 pointer-events-none transition-opacity duration-200" style="box-shadow: var(--shadow-modal);"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (100% Local Journal + Optional GitHub Tasks Sync)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         Constants & Isolated Storage Keys
+         ---------------------------------------------------------------------- */
+      const LEGACY_DATA_KEY = 'margin_app_v1_days';
+      const STORAGE_JOURNAL_KEY = 'margin_app_v1_journal'; // 100% local, NEVER synced
+      const STORAGE_TODOS_KEY = 'margin_app_v1_todos';     // local + optional GitHub sync
+      const STORAGE_SYNC_CFG_KEY = 'margin_app_v1_sync_cfg';
+      const STORAGE_PREFS_KEY = 'margin_app_v1_prefs';
+      const STORAGE_PIN_KEY = 'margin_app_v1_pin';
+
+      const MOODS = ['Calm', 'Focused', 'Grateful', 'Tired', 'Restless', 'Heavy'];
+
+      const GENTLE_PROMPTS = [
+        'What is taking up the most quiet space in your mind right now?',
+        'Which small moment today felt genuinely grounding?',
+        'What is one thing you can let go of before tonight?',
+        'If today had a single honest sentence to summarize it, what would it be?',
+        'What gave you energy today, and what quietly drained it?',
+        'What are you avoiding right now, and what is the smallest first step?',
+        'Who or what made today slightly easier than it might have been?',
+        'What felt unfinished today that is okay to leave for tomorrow?'
+      ];
+
+      /* ----------------------------------------------------------------------
+         Application State (Strictly Isolated Layers)
+         ---------------------------------------------------------------------- */
+      let journalData = {}; // { "YYYY-MM-DD": { morning, evening, journal, mood } } — NEVER leaves device
+      let todosData = {};   // { "YYYY-MM-DD": [ { id, text, done, focus, createdAt, updatedAt, deleted } ] }
+      let syncCfg = { owner: '', repo: '', branch: 'main', path: 'todos.json', token: '' };
+      let prefs = { theme: 'paper', anchorsOpen: true, sidebarOpen: true, officeMode: false };
+
+      let currentDateKey = getTodayKey();
+      let calendarViewDate = parseDateKey(currentDateKey);
+      let currentPromptIndex = -1;
+      let saveTimeout = null;
+      let toastTimeout = null;
+
+      // GitHub Sync Runtime State
+      let remoteSha = null;
+      let syncInFlight = false;
+      let pushDebounceTimer = null;
+      let lastFocusPullAt = 0;
+
+      // URL ?mode=office override
+      const urlForcesOfficeMode = new URLSearchParams(window.location.search).get('mode') === 'office';
+
+      /* ----------------------------------------------------------------------
+         DOM Elements
+         ---------------------------------------------------------------------- */
+      const els = {
+        brandTitle: document.getElementById('brand-title'),
+        officeModeBadge: document.getElementById('office-mode-badge'),
+        localOnlyBadge: document.getElementById('local-only-badge'),
+        btnSyncStatus: document.getElementById('btn-sync-status'),
+        syncStatusDot: document.getElementById('sync-status-dot'),
+        syncStatusText: document.getElementById('sync-status-text'),
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebar-backdrop'),
+        btnToggleSidebar: document.getElementById('btn-toggle-sidebar'),
+        btnPrevDay: document.getElementById('btn-prev-day'),
+        btnNextDay: document.getElementById('btn-next-day'),
+        btnToday: document.getElementById('btn-today'),
+        btnTodayMobile: document.getElementById('btn-today-mobile'),
+        headerDateLabel: document.getElementById('header-date-label'),
+        headerDaySublabel: document.getElementById('header-day-sublabel'),
+        themeBtns: document.querySelectorAll('[data-theme-btn]'),
+
+        // Sidebar: Search, Calendar, Stats
+        searchInput: document.getElementById('local-search-input'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
+        searchResults: document.getElementById('search-results'),
+        calMonthLabel: document.getElementById('calendar-month-label'),
+        calGrid: document.getElementById('calendar-grid'),
+        btnCalPrev: document.getElementById('btn-cal-prev'),
+        btnCalNext: document.getElementById('btn-cal-next'),
+        statMonthEntries: document.getElementById('stat-month-entries'),
+        statTodayTasks: document.getElementById('stat-today-tasks'),
+
+        // Tasks
+        taskForm: document.getElementById('task-form'),
+        taskInput: document.getElementById('task-input'),
+        taskList: document.getElementById('task-list'),
+        taskEmptyState: document.getElementById('task-empty-state'),
+        taskEmptyHint: document.getElementById('task-empty-hint'),
+        taskProgressText: document.getElementById('task-progress-text'),
+        taskProgressBar: document.getElementById('task-progress-bar'),
+        btnCarryOver: document.getElementById('btn-carry-over'),
+        carryOverLabel: document.getElementById('carry-over-label'),
+
+        // Journal
+        journalHeading: document.getElementById('journal-heading'),
+        btnToggleAnchors: document.getElementById('btn-toggle-anchors'),
+        anchorsToggleText: document.getElementById('anchors-toggle-text'),
+        anchorsChevron: document.getElementById('anchors-chevron'),
+        microAnchorsSection: document.getElementById('micro-anchors-section'),
+        anchorMorning: document.getElementById('anchor-morning'),
+        anchorEvening: document.getElementById('anchor-evening'),
+        moodPills: document.getElementById('mood-pills'),
+        btnGentlePrompt: document.getElementById('btn-gentle-prompt'),
+        promptBanner: document.getElementById('prompt-banner'),
+        promptText: document.getElementById('prompt-text'),
+        btnInsertPrompt: document.getElementById('btn-insert-prompt'),
+        btnDismissPrompt: document.getElementById('btn-dismiss-prompt'),
+        journalEditor: document.getElementById('journal-editor'),
+        wordCount: document.getElementById('word-count'),
+        saveStatus: document.getElementById('save-status'),
+        btnQuickExportMd: document.getElementById('btn-quick-export-md'),
+
+        // Privacy Veil & PIN
+        btnPrivacyVeil: document.getElementById('btn-privacy-veil'),
+        privacyVeilOverlay: document.getElementById('privacy-veil-overlay'),
+        btnResumeVeil: document.getElementById('btn-resume-veil'),
+        pinLockOverlay: document.getElementById('pin-lock-overlay'),
+        pinUnlockInput: document.getElementById('pin-unlock-input'),
+        pinUnlockError: document.getElementById('pin-unlock-error'),
+        btnPinUnlock: document.getElementById('btn-pin-unlock'),
+
+        // Settings Modal
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        settingsModal: document.getElementById('settings-modal'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        toggleOfficeMode: document.getElementById('toggle-office-mode'),
+        modalSyncBadge: document.getElementById('modal-sync-badge'),
+        ghOwner: document.getElementById('gh-owner'),
+        ghRepo: document.getElementById('gh-repo'),
+        ghBranch: document.getElementById('gh-branch'),
+        ghPath: document.getElementById('gh-path'),
+        ghToken: document.getElementById('gh-token'),
+        ghSyncError: document.getElementById('gh-sync-error'),
+        btnTestSync: document.getElementById('btn-test-sync'),
+        btnDisconnectSync: document.getElementById('btn-disconnect-sync'),
+        pinStatusLabel: document.getElementById('pin-status-label'),
+        btnRemovePin: document.getElementById('btn-remove-pin'),
+        pinSetInput: document.getElementById('pin-set-input'),
+        btnSavePin: document.getElementById('btn-save-pin'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        inputImportJson: document.getElementById('input-import-json'),
+        btnExportDayMd: document.getElementById('btn-export-day-md'),
+        btnExportAllMd: document.getElementById('btn-export-all-md'),
+
+        toast: document.getElementById('toast')
+      };
+
+      /* ----------------------------------------------------------------------
+         Office Mode Helper
+         ---------------------------------------------------------------------- */
+      function isOfficeMode() {
+        return Boolean(urlForcesOfficeMode || prefs.officeMode);
+      }
+
+      function applyOfficeMode() {
+        const office = isOfficeMode();
+        document.body.classList.toggle('office-mode', office);
+        els.officeModeBadge.classList.toggle('hidden', !office);
+        els.localOnlyBadge.classList.toggle('hidden', office);
+        els.brandTitle.textContent = office ? 'Margin — Tasks' : 'Margin';
+        document.title = office ? 'Margin — Tasks' : 'Margin — Private Daily Journal & To-Do';
+        els.searchInput.placeholder = office ? 'Search tasks...' : 'Search journal & tasks...';
+        els.taskEmptyHint.textContent = office
+          ? 'Star up to 3 tasks as your Top Focus to keep your workday calm.'
+          : 'Star up to 3 tasks as your Top Focus, or click the pen icon on any task to reflect on it in your journal.';
+
+        if (office) {
+          // Ensure no journal text is ever present in DOM while in Office Mode
+          els.anchorMorning.value = '';
+          els.anchorEvening.value = '';
+          els.journalEditor.value = '';
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Task Normalization (Conflict-Safe Schema)
+         ---------------------------------------------------------------------- */
+      function normalizeTask(t) {
+        const now = Date.now();
+        return {
+          id: String(t.id || `${now}-${Math.random().toString(36).slice(2, 8)}`),
+          text: String(t.text || ''),
+          done: Boolean(t.done),
+          focus: Boolean(t.focus !== undefined ? t.focus : t.starred),
+          createdAt: Number(t.createdAt) || now,
+          updatedAt: Number(t.updatedAt) || now,
+          deleted: Boolean(t.deleted)
+        };
+      }
+
+      /* ----------------------------------------------------------------------
+         Isolated Storage Helpers
+         ---------------------------------------------------------------------- */
+      function loadFromStorage() {
+        // 1. Load Preferences first so we know if Office Mode is active
+        try {
+          const rawPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
+          if (rawPrefs) prefs = { ...prefs, ...JSON.parse(rawPrefs) };
+        } catch (e) {
+          // keep defaults
+        }
+
+        // 2. Load GitHub Sync Config (local to this device)
+        try {
+          const rawSync = localStorage.getItem(STORAGE_SYNC_CFG_KEY);
+          if (rawSync) syncCfg = { ...syncCfg, ...JSON.parse(rawSync) };
+        } catch (e) {
+          // keep defaults
+        }
+
+        // 3. One-time migration from legacy combined key if needed
+        try {
+          const rawLegacy = localStorage.getItem(LEGACY_DATA_KEY);
+          if (rawLegacy && !localStorage.getItem(STORAGE_TODOS_KEY)) {
+            const legacy = JSON.parse(rawLegacy);
+            const migratedJournal = {};
+            const migratedTodos = {};
+            Object.keys(legacy || {}).forEach(k => {
+              const rec = legacy[k] || {};
+              if (rec.morning || rec.evening || rec.journal || rec.mood) {
+                migratedJournal[k] = {
+                  morning: rec.morning || '',
+                  evening: rec.evening || '',
+                  journal: rec.journal || '',
+                  mood: rec.mood || ''
+                };
+              }
+              if (Array.isArray(rec.tasks) && rec.tasks.length > 0) {
+                migratedTodos[k] = rec.tasks.map(normalizeTask);
+              }
+            });
+            localStorage.setItem(STORAGE_TODOS_KEY, JSON.stringify(migratedTodos));
+            if (!isOfficeMode()) {
+              localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(migratedJournal));
+            }
+          }
+        } catch (e) {
+          // ignore migration error
+        }
+
+        // 4. Load To-Dos Layer
+        try {
+          const rawTodos = localStorage.getItem(STORAGE_TODOS_KEY);
+          if (rawTodos) {
+            const parsed = JSON.parse(rawTodos);
+            todosData = {};
+            Object.keys(parsed || {}).forEach(k => {
+              if (Array.isArray(parsed[k])) {
+                todosData[k] = parsed[k].map(normalizeTask);
+              }
+            });
+          }
+        } catch (e) {
+          todosData = {};
+        }
+
+        // 5. Load Journal Layer ONLY when NOT in Office Mode
+        if (!isOfficeMode()) {
+          try {
+            const rawJournal = localStorage.getItem(STORAGE_JOURNAL_KEY);
+            if (rawJournal) journalData = JSON.parse(rawJournal);
+          } catch (e) {
+            journalData = {};
+          }
+        } else {
+          journalData = {};
+        }
+      }
+
+      function saveJournalData() {
+        if (isOfficeMode()) return;
+        try {
+          localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(journalData));
+        } catch (e) {
+          showToast('Unable to save journal to localStorage (storage may be full).');
+        }
+      }
+
+      function saveTodosData(triggerSync = true) {
+        try {
+          localStorage.setItem(STORAGE_TODOS_KEY, JSON.stringify(todosData));
+        } catch (e) {
+          showToast('Unable to save tasks to localStorage.');
+        }
+        if (triggerSync && isSyncConfigured()) {
+          scheduleDebouncedPush();
+        }
+      }
+
+      function saveSyncCfg() {
+        try {
+          localStorage.setItem(STORAGE_SYNC_CFG_KEY, JSON.stringify(syncCfg));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function getJournalRecord(key) {
+        if (!journalData[key]) {
+          journalData[key] = { morning: '', evening: '', journal: '', mood: '' };
+        }
+        return journalData[key];
+      }
+
+      function getDayTasks(key) {
+        if (!Array.isArray(todosData[key])) {
+          todosData[key] = [];
+        }
+        return todosData[key];
+      }
+
+      function getActiveDayTasks(key) {
+        return getDayTasks(key).filter(t => !t.deleted);
+      }
+
+      function hasJournalContent(record) {
+        if (!record || isOfficeMode()) return false;
+        return Boolean(
+          (record.journal && record.journal.trim().length > 0) ||
+          (record.morning && record.morning.trim().length > 0) ||
+          (record.evening && record.evening.trim().length > 0)
+        );
+      }
+
+      /* ----------------------------------------------------------------------
+         GitHub Split-Sync Engine (Tasks Only — Zero Journal Data)
+         ---------------------------------------------------------------------- */
+      function isSyncConfigured() {
+        return Boolean(syncCfg.owner && syncCfg.repo && syncCfg.token);
+      }
+
+      function setSyncStatus(state, label) {
+        // state: 'local' | 'syncing' | 'synced' | 'error'
+        els.syncStatusText.textContent = label;
+        if (state === 'synced') {
+          els.syncStatusDot.style.backgroundColor = 'var(--accent)';
+          els.modalSyncBadge.textContent = 'Connected · Synced';
+        } else if (state === 'syncing') {
+          els.syncStatusDot.style.backgroundColor = 'var(--accent-warm)';
+          els.modalSyncBadge.textContent = 'Syncing...';
+        } else if (state === 'error') {
+          els.syncStatusDot.style.backgroundColor = 'var(--danger)';
+          els.modalSyncBadge.textContent = 'Sync Error';
+        } else {
+          els.syncStatusDot.style.backgroundColor = 'var(--text-muted)';
+          els.modalSyncBadge.textContent = 'Not connected';
+        }
+      }
+
+      // UTF-8 safe Base64 encode/decode for GitHub Contents API
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const cleaned = b64.replace(/\s/g, '');
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function getGitHubApiUrl() {
+        const owner = encodeURIComponent(syncCfg.owner.trim());
+        const repo = encodeURIComponent(syncCfg.repo.trim());
+        const path = (syncCfg.path || 'todos.json').trim().replace(/^\/+/, '');
+        return `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      }
+
+      // Conflict-safe merge: per-date task lists merged by task ID using newest updatedAt (respecting deleted tombstones)
+      function mergeTodosMaps(localMap, remoteMap) {
+        const merged = {};
+        const allDates = new Set([...Object.keys(localMap || {}), ...Object.keys(remoteMap || {})]);
+
+        allDates.forEach(dateKey => {
+          const byId = new Map();
+          const localList = Array.isArray(localMap[dateKey]) ? localMap[dateKey] : [];
+          const remoteList = Array.isArray(remoteMap[dateKey]) ? remoteMap[dateKey] : [];
+
+          remoteList.forEach(raw => {
+            const t = normalizeTask(raw);
+            byId.set(t.id, t);
+          });
+
+          localList.forEach(raw => {
+            const t = normalizeTask(raw);
+            const existing = byId.get(t.id);
+            if (!existing || t.updatedAt >= existing.updatedAt) {
+              byId.set(t.id, t);
+            }
+          });
+
+          const list = Array.from(byId.values()).sort((a, b) => a.createdAt - b.createdAt);
+          if (list.length > 0) {
+            merged[dateKey] = list;
+          }
+        });
+
+        return merged;
+      }
+
+      async function fetchRemoteTodos() {
+        const branch = (syncCfg.branch || 'main').trim();
+        const url = `${getGitHubApiUrl()}?ref=${encodeURIComponent(branch)}`;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${syncCfg.token.trim()}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          },
+          cache: 'no-store'
+        });
+
+        if (res.status === 404) {
+          return { exists: false, sha: null, todos: {} };
+        }
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub GET failed (${res.status})`);
+        }
+
+        const data = await res.json();
+        const decoded = base64ToUtf8(data.content || '');
+        let parsed = {};
+        try {
+          const json = JSON.parse(decoded);
+          parsed = json.todos || json || {};
+        } catch (e) {
+          parsed = {};
+        }
+        return { exists: true, sha: data.sha, todos: parsed };
+      }
+
+      async function putRemoteTodos(mergedTodos, sha) {
+        const branch = (syncCfg.branch || 'main').trim();
+        // STRICT ISOLATION: Only tasks-only payload is ever serialized and sent
+        const payloadObj = {
+          app: 'Margin',
+          type: 'tasks-only',
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          todos: mergedTodos
+        };
+        const contentB64 = utf8ToBase64(JSON.stringify(payloadObj, null, 2));
+        const body = {
+          message: `Margin tasks sync (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
+          content: contentB64,
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(getGitHubApiUrl(), {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${syncCfg.token.trim()}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (res.status === 409) {
+          return { conflict: true };
+        }
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub PUT failed (${res.status})`);
+        }
+
+        const data = await res.json();
+        return { conflict: false, sha: data.content && data.content.sha ? data.content.sha : null };
+      }
+
+      async function syncTodosWithGitHub({ pushChanges = true, showSuccessToast = false } = {}) {
+        if (!isSyncConfigured()) {
+          setSyncStatus('local', 'Tasks: Local Only');
+          return;
+        }
+        if (syncInFlight) return;
+        syncInFlight = true;
+        setSyncStatus('syncing', 'Syncing...');
+        els.ghSyncError.classList.add('hidden');
+
+        try {
+          let attempt = 0;
+          let done = false;
+
+          while (!done && attempt < 2) {
+            attempt++;
+            const remote = await fetchRemoteTodos();
+            remoteSha = remote.sha;
+
+            const merged = mergeTodosMaps(todosData, remote.todos);
+            const localChanged = JSON.stringify(merged) !== JSON.stringify(todosData);
+            const remoteChanged = !remote.exists || JSON.stringify(merged) !== JSON.stringify(remote.todos);
+
+            todosData = merged;
+            saveTodosData(false);
+
+            if (localChanged) {
+              renderTasks();
+              renderCalendar();
+              renderStats();
+            }
+
+            if (pushChanges && remoteChanged) {
+              const putRes = await putRemoteTodos(todosData, remoteSha);
+              if (putRes.conflict) {
+                continue; // Retry with fresh pull & merge on 409 conflict
+              }
+              remoteSha = putRes.sha;
+            }
+            done = true;
+          }
+
+          setSyncStatus('synced', 'Tasks: Synced');
+          if (showSuccessToast) {
+            showToast('Tasks synced with GitHub.');
+          }
+        } catch (err) {
+          setSyncStatus('error', 'Sync Error');
+          els.ghSyncError.textContent = err.message || 'Unable to sync with GitHub.';
+          els.ghSyncError.classList.remove('hidden');
+          if (showSuccessToast) {
+            showToast(`Sync failed: ${err.message}`);
+          }
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      function scheduleDebouncedPush() {
+        clearTimeout(pushDebounceTimer);
+        setSyncStatus('syncing', 'Syncing...');
+        pushDebounceTimer = setTimeout(() => {
+          syncTodosWithGitHub({ pushChanges: true, showSuccessToast: false });
+        }, 1200);
+      }
+
+      /* ----------------------------------------------------------------------
+         Toast Notification
+         ---------------------------------------------------------------------- */
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.remove('opacity-0', 'pointer-events-none');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'pointer-events-none');
+        }, 2600);
+      }
+
+      /* ----------------------------------------------------------------------
+         Theme Management
+         ---------------------------------------------------------------------- */
+      function applyTheme(themeName) {
+        prefs.theme = themeName;
+        document.documentElement.setAttribute('data-theme', themeName);
+        els.themeBtns.forEach(btn => {
+          const isActive = btn.getAttribute('data-theme-btn') === themeName;
+          if (isActive) {
+            btn.style.backgroundColor = 'var(--bg-surface)';
+            btn.style.color = 'var(--text-primary)';
+            btn.style.fontWeight = '600';
+            btn.style.boxShadow = 'var(--shadow-soft)';
+          } else {
+            btn.style.backgroundColor = 'transparent';
+            btn.style.color = 'var(--text-muted)';
+            btn.style.fontWeight = '400';
+            btn.style.boxShadow = 'none';
+          }
+        });
+        savePrefs();
+      }
+
+      /* ----------------------------------------------------------------------
+         Sidebar Toggle
+         ---------------------------------------------------------------------- */
+      function applySidebarState() {
+        const isDesktop = window.innerWidth >= 1024;
+        if (isDesktop) {
+          els.sidebar.classList.remove('mobile-open');
+          els.sidebarBackdrop.classList.add('hidden');
+          els.sidebar.style.display = prefs.sidebarOpen ? 'flex' : 'none';
+        } else {
+          els.sidebar.style.display = 'flex';
+        }
+      }
+
+      function toggleSidebar() {
+        const isDesktop = window.innerWidth >= 1024;
+        if (isDesktop) {
+          prefs.sidebarOpen = !prefs.sidebarOpen;
+          savePrefs();
+          applySidebarState();
+        } else {
+          const isOpen = els.sidebar.classList.toggle('mobile-open');
+          els.sidebarBackdrop.classList.toggle('hidden', !isOpen);
+        }
+      }
+
+      function closeMobileSidebar() {
+        els.sidebar.classList.remove('mobile-open');
+        els.sidebarBackdrop.classList.add('hidden');
+      }
+
+      /* ----------------------------------------------------------------------
+         Render Header & Date
+         ---------------------------------------------------------------------- */
+      function renderDateHeader() {
+        const dt = parseDateKey(currentDateKey);
+        const todayKey = getTodayKey();
+        const isToday = currentDateKey === todayKey;
+
+        const fullMonthDay = dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+        const weekday = dt.toLocaleDateString(undefined, { weekday: 'long' });
+
+        els.headerDateLabel.textContent = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        els.headerDaySublabel.textContent = isToday ? `${weekday} · Today` : weekday;
+        els.journalHeading.textContent = `${weekday}, ${dt.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
+
+        els.btnToday.style.opacity = isToday ? '0.45' : '1';
+      }
+
+      /* ----------------------------------------------------------------------
+         Render Tasks & Carry-Over Logic
+         ---------------------------------------------------------------------- */
+      function findMostRecentUnfinishedTasks() {
+        const keys = Object.keys(todosData)
+          .filter(k => k < currentDateKey)
+          .sort()
+          .reverse();
+
+        for (const k of keys) {
+          const list = todosData[k];
+          if (Array.isArray(list)) {
+            const unfinished = list.filter(t => !t.deleted && !t.done);
+            if (unfinished.length > 0) {
+              return { fromDate: k, tasks: unfinished };
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderCarryOverButton() {
+        const found = findMostRecentUnfinishedTasks();
+        if (!found) {
+          els.btnCarryOver.classList.add('hidden');
+          return;
+        }
+        const activeCurrent = getActiveDayTasks(currentDateKey);
+        const existingTexts = new Set(activeCurrent.map(t => t.text.trim().toLowerCase()));
+        const carryable = found.tasks.filter(t => !existingTexts.has(t.text.trim().toLowerCase()));
+
+        if (carryable.length === 0) {
+          els.btnCarryOver.classList.add('hidden');
+          return;
+        }
+
+        els.carryOverLabel.textContent = `Carry Over (${carryable.length})`;
+        els.btnCarryOver.classList.remove('hidden');
+      }
+
+      function handleCarryOver() {
+        const found = findMostRecentUnfinishedTasks();
+        if (!found) return;
+        const currentList = getDayTasks(currentDateKey);
+        const existingTexts = new Set(currentList.filter(t => !t.deleted).map(t => t.text.trim().toLowerCase()));
+        let added = 0;
+
+        found.tasks.forEach(t => {
+          if (!existingTexts.has(t.text.trim().toLowerCase())) {
+            const now = Date.now();
+            currentList.push({
+              id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+              text: t.text,
+              done: false,
+              focus: false,
+              createdAt: now,
+              updatedAt: now,
+              deleted: false
+            });
+            added++;
+          }
+        });
+
+        if (added > 0) {
+          saveTodosData(true);
+          renderTasks();
+          renderStats();
+          showToast(`Carried over ${added} unfinished task${added > 1 ? 's' : ''}.`);
+        }
+      }
+
+      function renderTasks() {
+        const tasks = getActiveDayTasks(currentDateKey);
+
+        // Sort: Top Focus first, then incomplete, then completed
+        const sorted = [...tasks].sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.focus !== b.focus) return a.focus ? -1 : 1;
+          return a.createdAt - b.createdAt;
+        });
+
+        els.taskList.innerHTML = '';
+        els.taskEmptyState.classList.toggle('hidden', tasks.length > 0);
+
+        const completedCount = tasks.filter(t => t.done).length;
+        const totalCount = tasks.length;
+        const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+        els.taskProgressBar.style.width = `${pct}%`;
+        els.taskProgressText.textContent = totalCount === 0
+          ? 'No tasks yet'
+          : `${completedCount} of ${totalCount} completed`;
+
+        sorted.forEach(task => {
+          const li = document.createElement('li');
+          li.className = `group flex items-start gap-2.5 p-2 rounded-xl transition-colors ${task.done ? 'task-completed' : ''}`;
+          li.style.backgroundColor = task.focus && !task.done ? 'var(--accent-warm-soft)' : 'transparent';
+
+          // Checkbox
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = task.done;
+          checkbox.className = 'task-checkbox mt-0.5';
+          checkbox.setAttribute('aria-label', `Mark "${task.text}" complete`);
+          checkbox.addEventListener('change', () => {
+            task.done = checkbox.checked;
+            task.updatedAt = Date.now();
+            saveTodosData(true);
+            renderTasks();
+            renderCalendar();
+            renderStats();
+          });
+
+          // Task Text
+          const span = document.createElement('span');
+          span.className = 'task-text flex-1 text-sm leading-snug text-primary-theme break-words pt-0.5';
+          span.textContent = task.text;
+
+          // Action Buttons Container
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-0.5 shrink-0 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity';
+
+          // Top 3 Focus Star Button
+          const btnStar = document.createElement('button');
+          btnStar.type = 'button';
+          btnStar.className = 'p-1 rounded-md btn-ghost';
+          btnStar.title = task.focus ? 'Remove from Top 3 Focus' : 'Mark as Top 3 Focus';
+          btnStar.innerHTML = task.focus
+            ? `<svg class="w-3.5 h-3.5" style="color: var(--accent-warm);" fill="currentColor" viewBox="0 0 24 24"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`
+            : `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`;
+          btnStar.addEventListener('click', () => {
+            const focusCount = tasks.filter(t => t.focus && !t.done).length;
+            if (!task.focus && focusCount >= 3) {
+              showToast('Top Focus is limited to 3 tasks to keep your day calm.');
+              return;
+            }
+            task.focus = !task.focus;
+            task.updatedAt = Date.now();
+            saveTodosData(true);
+            renderTasks();
+          });
+
+          actions.append(btnStar);
+
+          // Reflect on Task Bridge Button (Hidden in Office Mode)
+          if (!isOfficeMode()) {
+            const btnReflect = document.createElement('button');
+            btnReflect.type = 'button';
+            btnReflect.className = 'p-1 rounded-md btn-ghost';
+            btnReflect.title = 'Reflect on this task in your journal';
+            btnReflect.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>`;
+            btnReflect.addEventListener('click', () => {
+              reflectOnTask(task);
+            });
+            actions.append(btnReflect);
+          }
+
+          // Delete Task Button (Soft-delete tombstone for conflict-safe sync)
+          const btnDelete = document.createElement('button');
+          btnDelete.type = 'button';
+          btnDelete.className = 'p-1 rounded-md btn-ghost';
+          btnDelete.title = 'Delete task';
+          btnDelete.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          btnDelete.addEventListener('click', () => {
+            task.deleted = true;
+            task.updatedAt = Date.now();
+            saveTodosData(true);
+            renderTasks();
+            renderCalendar();
+            renderStats();
+          });
+
+          actions.append(btnDelete);
+          li.append(checkbox, span, actions);
+          els.taskList.appendChild(li);
+        });
+
+        renderCarryOverButton();
+      }
+
+      /* ----------------------------------------------------------------------
+         Reflect on Task Bridge (Action -> Journaling)
+         ---------------------------------------------------------------------- */
+      function reflectOnTask(task) {
+        if (isOfficeMode()) return;
+        const statusLabel = task.done ? 'Completed' : 'Task';
+        const snippet = `[${statusLabel}: ${task.text}] — `;
+        const editor = els.journalEditor;
+        const currentVal = editor.value;
+        const prefix = currentVal.length > 0 && !currentVal.endsWith('\n') ? '\n\n' : (currentVal.length > 0 && !currentVal.endsWith('\n\n') ? '\n' : '');
+
+        editor.value = currentVal + prefix + snippet;
+        autoExpandTextarea();
+        handleJournalInput();
+        editor.focus();
+        editor.setSelectionRange(editor.value.length, editor.value.length);
+      }
+
+      /* ----------------------------------------------------------------------
+         Render Journal, Micro-Anchors & Mood Pills
+         ---------------------------------------------------------------------- */
+      function renderJournal() {
+        if (isOfficeMode()) return;
+        const rec = getJournalRecord(currentDateKey);
+        els.anchorMorning.value = rec.morning || '';
+        els.anchorEvening.value = rec.evening || '';
+        els.journalEditor.value = rec.journal || '';
+
+        applyAnchorsVisibility();
+        renderMoodPills(rec.mood || '');
+        autoExpandTextarea();
+        updateWordCount();
+      }
+
+      function applyAnchorsVisibility() {
+        els.microAnchorsSection.classList.toggle('hidden', !prefs.anchorsOpen);
+        els.anchorsToggleText.textContent = prefs.anchorsOpen ? 'Hide Anchors' : 'Show Anchors';
+        els.anchorsChevron.style.transform = prefs.anchorsOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+      }
+
+      function renderMoodPills(activeMood) {
+        els.moodPills.innerHTML = '';
+        MOODS.forEach(mood => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = mood;
+          btn.className = `mood-pill text-xs px-2.5 py-1 rounded-full ${activeMood === mood ? 'active' : ''}`;
+          btn.addEventListener('click', () => {
+            const rec = getJournalRecord(currentDateKey);
+            rec.mood = rec.mood === mood ? '' : mood;
+            saveJournalData();
+            renderMoodPills(rec.mood);
+            flashSavedIndicator();
+          });
+          els.moodPills.appendChild(btn);
+        });
+      }
+
+      function autoExpandTextarea() {
+        const el = els.journalEditor;
+        el.style.height = 'auto';
+        el.style.height = Math.max(360, el.scrollHeight) + 'px';
+      }
+
+      function updateWordCount() {
+        const text = els.journalEditor.value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        els.wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      }
+
+      function flashSavedIndicator() {
+        els.saveStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-warm);"></span> Saving...`;
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => {
+          els.saveStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span> Saved locally`;
+        }, 450);
+      }
+
+      function handleJournalInput() {
+        if (isOfficeMode()) return;
+        const rec = getJournalRecord(currentDateKey);
+        rec.morning = els.anchorMorning.value;
+        rec.evening = els.anchorEvening.value;
+        rec.journal = els.journalEditor.value;
+        saveJournalData();
+        updateWordCount();
+        flashSavedIndicator();
+        renderCalendar();
+        renderStats();
+      }
+
+      /* ----------------------------------------------------------------------
+         Render Monthly Calendar & Quiet Stats
+         ---------------------------------------------------------------------- */
+      function renderCalendar() {
+        const year = calendarViewDate.getFullYear();
+        const month = calendarViewDate.getMonth();
+        const todayKey = getTodayKey();
+
+        els.calMonthLabel.textContent = calendarViewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        els.calGrid.innerHTML = '';
+
+        const firstDayOfMonth = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        // Empty leading cells
+        for (let i = 0; i < firstDayOfMonth; i++) {
+          const empty = document.createElement('div');
+          els.calGrid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const jRec = journalData[key];
+          const tList = todosData[key];
+          const hasJournal = !isOfficeMode() && hasJournalContent(jRec);
+          const hasDoneTasks = Array.isArray(tList) && tList.some(t => !t.deleted && t.done);
+          const isSelected = key === currentDateKey;
+          const isToday = key === todayKey;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'relative h-8 rounded-lg text-xs flex flex-col items-center justify-center transition-colors';
+
+          if (isSelected) {
+            btn.style.backgroundColor = 'var(--accent)';
+            btn.style.color = '#FFFFFF';
+            btn.style.fontWeight = '600';
+          } else if (isToday) {
+            btn.style.backgroundColor = 'var(--bg-subtle)';
+            btn.style.color = 'var(--text-primary)';
+            btn.style.fontWeight = '600';
+          } else {
+            btn.classList.add('btn-ghost');
+          }
+
+          const num = document.createElement('span');
+          num.textContent = day;
+          btn.appendChild(num);
+
+          // Indicator dots
+          if (hasJournal || hasDoneTasks) {
+            const dots = document.createElement('div');
+            dots.className = 'flex items-center gap-0.5 mt-0.5';
+            if (hasJournal) {
+              const d1 = document.createElement('span');
+              d1.className = 'w-1 h-1 rounded-full';
+              d1.style.backgroundColor = isSelected ? '#FFFFFF' : 'var(--accent-warm)';
+              dots.appendChild(d1);
+            }
+            if (hasDoneTasks) {
+              const d2 = document.createElement('span');
+              d2.className = 'w-1 h-1 rounded-full';
+              d2.style.backgroundColor = isSelected ? 'rgba(255,255,255,0.75)' : 'var(--accent)';
+              dots.appendChild(d2);
+            }
+            btn.appendChild(dots);
+          }
+
+          btn.addEventListener('click', () => {
+            navigateToDate(key);
+            closeMobileSidebar();
+          });
+
+          els.calGrid.appendChild(btn);
+        }
+      }
+
+      function renderStats() {
+        const todayKey = getTodayKey();
+        const currentMonthPrefix = todayKey.slice(0, 7); // YYYY-MM
+
+        let monthEntries = 0;
+        if (!isOfficeMode()) {
+          Object.keys(journalData).forEach(k => {
+            if (k.startsWith(currentMonthPrefix) && hasJournalContent(journalData[k])) {
+              monthEntries++;
+            }
+          });
+        }
+
+        const todayTasks = getActiveDayTasks(todayKey);
+        const todayDone = todayTasks.filter(t => t.done).length;
+
+        els.statMonthEntries.textContent = monthEntries;
+        els.statTodayTasks.textContent = `${todayDone} / ${todayTasks.length}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         Local Search (Tasks Only in Office Mode)
+         ---------------------------------------------------------------------- */
+      function handleSearch() {
+        const query = els.searchInput.value.trim().toLowerCase();
+        els.btnClearSearch.classList.toggle('hidden', query.length === 0);
+
+        if (!query) {
+          els.searchResults.classList.add('hidden');
+          els.searchResults.innerHTML = '';
+          return;
+        }
+
+        const matches = [];
+        const allKeys = new Set([
+          ...Object.keys(todosData),
+          ...(isOfficeMode() ? [] : Object.keys(journalData))
+        ]);
+        const sortedKeys = Array.from(allKeys).sort().reverse();
+
+        for (const key of sortedKeys) {
+          const jRec = isOfficeMode() ? null : journalData[key];
+          const activeTasks = getActiveDayTasks(key);
+
+          const journalText = jRec ? `${jRec.morning || ''} ${jRec.evening || ''} ${jRec.journal || ''}` : '';
+          const taskText = activeTasks.map(t => t.text).join(' ');
+
+          if (journalText.toLowerCase().includes(query) || taskText.toLowerCase().includes(query)) {
+            let snippet = '';
+            if (journalText.toLowerCase().includes(query)) {
+              const idx = journalText.toLowerCase().indexOf(query);
+              const start = Math.max(0, idx - 24);
+              snippet = (start > 0 ? '…' : '') + journalText.slice(start, start + 75).trim() + '…';
+            } else {
+              const matchedTask = activeTasks.find(t => t.text.toLowerCase().includes(query));
+              snippet = matchedTask ? `Task: ${matchedTask.text}` : '';
+            }
+            matches.push({ key, snippet });
+          }
+        }
+
+        els.searchResults.classList.remove('hidden');
+        els.searchResults.innerHTML = '';
+
+        if (matches.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-xs text-muted-theme px-2 py-2';
+          empty.textContent = 'No matching entries found.';
+          els.searchResults.appendChild(empty);
+          return;
+        }
+
+        matches.slice(0, 12).forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left p-2 rounded-lg surface-card hover:opacity-90 transition-opacity';
+          const dt = parseDateKey(m.key);
+          const dateLabel = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          btn.innerHTML = `
+            <div class="text-[11px] font-semibold text-primary-theme">${dateLabel}</div>
+            <div class="text-[11px] text-muted-theme truncate mt-0.5"></div>
+          `;
+          btn.querySelector('div:last-child').textContent = m.snippet;
+          btn.addEventListener('click', () => {
+            navigateToDate(m.key);
+            closeMobileSidebar();
+          });
+          els.searchResults.appendChild(btn);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         Navigation
+         ---------------------------------------------------------------------- */
+      function navigateToDate(key) {
+        currentDateKey = key;
+        calendarViewDate = parseDateKey(key);
+        els.promptBanner.classList.add('hidden');
+        renderDateHeader();
+        renderTasks();
+        renderJournal();
+        renderCalendar();
+        renderStats();
+      }
+
+      /* ----------------------------------------------------------------------
+         Privacy Veil & Local PIN Lock
+         ---------------------------------------------------------------------- */
+      function showPrivacyVeil() {
+        document.body.classList.add('veil-active');
+        els.privacyVeilOverlay.classList.remove('hidden');
+        els.privacyVeilOverlay.classList.add('flex');
+      }
+
+      function hidePrivacyVeil() {
+        document.body.classList.remove('veil-active');
+        els.privacyVeilOverlay.classList.add('hidden');
+        els.privacyVeilOverlay.classList.remove('flex');
+      }
+
+      function updatePinSettingsUI() {
+        const pin = localStorage.getItem(STORAGE_PIN_KEY);
+        if (pin) {
+          els.pinStatusLabel.textContent = '4-digit local PIN is active';
+          els.btnRemovePin.classList.remove('hidden');
+        } else {
+          els.pinStatusLabel.textContent = 'No PIN set';
+          els.btnRemovePin.classList.add('hidden');
+        }
+      }
+
+      function checkPinOnLoad() {
+        if (isOfficeMode()) return;
+        const pin = localStorage.getItem(STORAGE_PIN_KEY);
+        if (pin) {
+      function formatDayAsMarkdown(key) {
+        const jRec = journalData[key] || {};
+        const activeTasks = getActiveDayTasks(key);
+        const dt = parseDateKey(key);
+        const title = dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        let md = `# ${title}\n\n`;
+        if (jRec.mood) md += `**Mood:** ${jRec.mood}\n\n`;
+        if (jRec.morning && jRec.morning.trim()) md += `**Morning Intention:** ${jRec.morning.trim()}\n\n`;
+        if (jRec.evening && jRec.evening.trim()) md += `**Evening Takeaway:** ${jRec.evening.trim()}\n\n`;
+        if (activeTasks.length > 0) {
+          md += `## Daily Action\n`;
+          activeTasks.forEach(t => {
+            md += `- [${t.done ? 'x' : ' '}] ${t.focus ? '★ ' : ''}${t.text}\n`;
+          });
+          md += `\n`;
+        }
+        if (jRec.journal && jRec.journal.trim()) {
+          md += `## Journal\n\n${jRec.journal.trim()}\n`;
+        }
+        return md;
+      }
+
+      function exportCurrentDayMarkdown() {
+        const md = formatDayAsMarkdown(currentDateKey);
+        downloadFile(`margin-${currentDateKey}.md`, md, 'text/markdown;charset=utf-8');
+        showToast('Exported current day as Markdown.');
+      }
+
+      function exportFullJournalMarkdown() {
+        const keys = Array.from(new Set([...Object.keys(journalData), ...Object.keys(todosData)])).sort();
+        if (keys.length === 0) {
+          showToast('No journal entries to export yet.');
+          return;
+        }
+        const sections = keys.map(k => formatDayAsMarkdown(k));
+        downloadFile(`margin-full-journal-${getTodayKey()}.md`, sections.join('\n---\n\n'), 'text/markdown;charset=utf-8');
+        showToast('Exported full journal as Markdown.');
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: 'Margin',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          journal: journalData,
+          todos: todosData
+        };
+        downloadFile(`margin-backup-${getTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Downloaded local JSON backup.');
+      }
+
+      function handleImportJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (parsed.journal || parsed.todos) {
+              if (parsed.journal && !isOfficeMode()) {
+                journalData = { ...journalData, ...parsed.journal };
+                saveJournalData();
+              }
+              if (parsed.todos) {
+                todosData = mergeTodosMaps(todosData, parsed.todos);
+                saveTodosData(true);
+              }
+            } else {
+              // Legacy v1 format
+              const importedDays = parsed.days || parsed;
+              if (typeof importedDays !== 'object' || Array.isArray(importedDays)) {
+                throw new Error('Invalid format');
+              }
+              Object.keys(importedDays).forEach(k => {
+                const rec = importedDays[k] || {};
+                if (!isOfficeMode() && (rec.morning || rec.evening || rec.journal || rec.mood)) {
+                  journalData[k] = {
+                    morning: rec.morning || '',
+                    evening: rec.evening || '',
+                    journal: rec.journal || '',
+                    mood: rec.mood || ''
+                  };
+                }
+                if (Array.isArray(rec.tasks)) {
+                  todosData[k] = mergeTodosMaps(
+                    { [k]: todosData[k] || [] },
+                    { [k]: rec.tasks.map(normalizeTask) }
+                  )[k];
+                }
+              });
+              saveJournalData();
+              saveTodosData(true);
+            }
+            navigateToDate(currentDateKey);
+            showToast('Backup restored successfully.');
+          } catch (err) {
+            showToast('Could not read backup file. Please select a valid Margin .json file.');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+
+      function populateSettingsModal() {
+        updatePinSettingsUI();
+        els.toggleOfficeMode.checked = isOfficeMode();
+        els.toggleOfficeMode.disabled = urlForcesOfficeMode;
+        els.ghOwner.value = syncCfg.owner || '';
+        els.ghRepo.value = syncCfg.repo || '';
+        els.ghBranch.value = syncCfg.branch || 'main';
+        els.ghPath.value = syncCfg.path || 'todos.json';
+        els.ghToken.value = syncCfg.token || '';
+        els.btnDisconnectSync.classList.toggle('hidden', !isSyncConfigured());
+        els.ghSyncError.classList.add('hidden');
+      }
+
+      function openSettingsModal() {
+        populateSettingsModal();
+        els.settingsModal.classList.remove('hidden');
+        els.settingsModal.classList.add('flex');
+      }
+
+      /* ----------------------------------------------------------------------
+         Event Listeners
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Sidebar & Window Resize
+        els.btnToggleSidebar.addEventListener('click', toggleSidebar);
+        els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+        window.addEventListener('resize', applySidebarState);
+
+        // Date Navigation
+        els.btnPrevDay.addEventListener('click', () => navigateToDate(shiftDateKey(currentDateKey, -1)));
+        els.btnNextDay.addEventListener('click', () => navigateToDate(shiftDateKey(currentDateKey, 1)));
+        els.btnToday.addEventListener('click', () => navigateToDate(getTodayKey()));
+        els.btnTodayMobile.addEventListener('click', () => {
+          navigateToDate(getTodayKey());
+          closeMobileSidebar();
+        });
+
+        // Theme Switcher
+        els.themeBtns.forEach(btn => {
+          btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-btn')));
+        });
+
+        // Calendar Navigation
+        els.btnCalPrev.addEventListener('click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+          renderCalendar();
+        });
+        els.btnCalNext.addEventListener('click', () => {
+          calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+          renderCalendar();
+        });
+
+        // Search
+        els.searchInput.addEventListener('input', handleSearch);
+        els.btnClearSearch.addEventListener('click', () => {
+          els.searchInput.value = '';
+          handleSearch();
+        });
+
+        // Tasks
+        els.taskForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = els.taskInput.value.trim();
+          if (!text) return;
+          const now = Date.now();
+          const list = getDayTasks(currentDateKey);
+          list.push({
+            id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+            text,
+            done: false,
+            focus: false,
+            createdAt: now,
+            updatedAt: now,
+            deleted: false
+          });
+          els.taskInput.value = '';
+          saveTodosData(true);
+          renderTasks();
+          renderStats();
+        });
+
+        els.btnCarryOver.addEventListener('click', handleCarryOver);
+
+        // Micro-Anchors & Journal
+        els.btnToggleAnchors.addEventListener('click', () => {
+          prefs.anchorsOpen = !prefs.anchorsOpen;
+          savePrefs();
+          applyAnchorsVisibility();
+        });
+
+        els.anchorMorning.addEventListener('input', handleJournalInput);
+        els.anchorEvening.addEventListener('input', handleJournalInput);
+        els.journalEditor.addEventListener('input', () => {
+          autoExpandTextarea();
+          handleJournalInput();
+        });
+
+        // Gentle Prompt
+        els.btnGentlePrompt.addEventListener('click', () => {
+          currentPromptIndex = (currentPromptIndex + 1) % GENTLE_PROMPTS.length;
+          els.promptText.textContent = GENTLE_PROMPTS[currentPromptIndex];
+          els.promptBanner.classList.remove('hidden');
+        });
+
+        els.btnDismissPrompt.addEventListener('click', () => {
+          els.promptBanner.classList.add('hidden');
+        });
+
+        els.btnInsertPrompt.addEventListener('click', () => {
+          const prompt = GENTLE_PROMPTS[currentPromptIndex];
+          if (!prompt) return;
+          const editor = els.journalEditor;
+          const val = editor.value;
+          const prefix = val.length > 0 && !val.endsWith('\n') ? '\n\n' : (val.length > 0 && !val.endsWith('\n\n') ? '\n' : '');
+          editor.value = val + prefix + prompt + '\n';
+          autoExpandTextarea();
+          handleJournalInput();
+          els.promptBanner.classList.add('hidden');
+          editor.focus();
+          editor.setSelectionRange(editor.value.length, editor.value.length);
+        });
+
+        // Privacy Veil
+        els.btnPrivacyVeil.addEventListener('click', showPrivacyVeil);
+        els.btnResumeVeil.addEventListener('click', hidePrivacyVeil);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            // If settings modal is open, close it first; otherwise toggle Privacy Veil
+            if (!els.settingsModal.classList.contains('hidden')) {
+              els.settingsModal.classList.add('hidden');
+              els.settingsModal.classList.remove('flex');
+              return;
+            }
+            if (isOfficeMode()) return;
+            if (!els.pinLockOverlay.classList.contains('hidden')) return;
+            if (els.privacyVeilOverlay.classList.contains('hidden')) {
+              showPrivacyVeil();
+            } else {
+              hidePrivacyVeil();
+            }
+          }
+        });
+
+        // PIN Lock Screen
+        els.btnPinUnlock.addEventListener('click', attemptPinUnlock);
+        els.pinUnlockInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') attemptPinUnlock();
+        });
+
+        // Settings Modal & Sync Status Button
+        els.btnOpenSettings.addEventListener('click', openSettingsModal);
+        els.btnSyncStatus.addEventListener('click', openSettingsModal);
+        els.btnCloseSettings.addEventListener('click', () => {
+          els.settingsModal.classList.add('hidden');
+          els.settingsModal.classList.remove('flex');
+        });
+        els.settingsModal.addEventListener('click', (e) => {
+          if (e.target === els.settingsModal) {
+            els.settingsModal.classList.add('hidden');
+            els.settingsModal.classList.remove('flex');
+          }
+        });
+
+        // Office Mode Toggle
+        els.toggleOfficeMode.addEventListener('change', () => {
+          prefs.officeMode = els.toggleOfficeMode.checked;
+          savePrefs();
+          if (!isOfficeMode()) {
+            // Reload local journal layer when leaving Office Mode
+            try {
+              const rawJournal = localStorage.getItem(STORAGE_JOURNAL_KEY);
+              journalData = rawJournal ? JSON.parse(rawJournal) : {};
+            } catch (e) {
+              journalData = {};
+            }
+          } else {
+            journalData = {};
+          }
+          applyOfficeMode();
+          navigateToDate(currentDateKey);
+          showToast(isOfficeMode() ? 'Office Mode enabled (Tasks Only).' : 'Full Journal + Tasks Mode enabled.');
+        });
+
+        // GitHub Split-Sync Controls
+        els.btnTestSync.addEventListener('click', async () => {
+          const owner = els.ghOwner.value.trim();
+          const repo = els.ghRepo.value.trim();
+          const branch = els.ghBranch.value.trim() || 'main';
+          const path = els.ghPath.value.trim() || 'todos.json';
+          const token = els.ghToken.value.trim();
+
+          if (!owner || !repo || !token) {
+            els.ghSyncError.textContent = 'Please enter your GitHub username, private repository name, and Fine-Grained PAT.';
+            els.ghSyncError.classList.remove('hidden');
+            return;
+          }
+
+          syncCfg = { owner, repo, branch, path, token };
+          saveSyncCfg();
+          els.btnDisconnectSync.classList.remove('hidden');
+          await syncTodosWithGitHub({ pushChanges: true, showSuccessToast: true });
+        });
+
+        els.btnDisconnectSync.addEventListener('click', () => {
+          syncCfg = { owner: '', repo: '', branch: 'main', path: 'todos.json', token: '' };
+          remoteSha = null;
+          localStorage.removeItem(STORAGE_SYNC_CFG_KEY);
+          populateSettingsModal();
+          setSyncStatus('local', 'Tasks: Local Only');
+          showToast('Disconnected GitHub Sync. Tasks remain stored locally.');
+        });
+
+        // Auto-pull when tab regains focus (throttled to 15s)
+        window.addEventListener('focus', () => {
+          if (!isSyncConfigured()) return;
+          const now = Date.now();
+          if (now - lastFocusPullAt > 15000) {
+            lastFocusPullAt = now;
+            syncTodosWithGitHub({ pushChanges: false, showSuccessToast: false });
+          }
+        });
+
+        els.btnSavePin.addEventListener('click', () => {
+          const val = els.pinSetInput.value.trim();
+          if (!/^\d{4}$/.test(val)) {
+            showToast('Please enter a 4-digit numeric PIN.');
+            return;
+          }
+          localStorage.setItem(STORAGE_PIN_KEY, val);
+          els.pinSetInput.value = '';
+          updatePinSettingsUI();
+          showToast('Local 4-digit PIN saved.');
+        });
+
+        els.btnRemovePin.addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_PIN_KEY);
+          updatePinSettingsUI();
+          showToast('Local PIN removed.');
+        });
+
+        // Exports & Import
+        els.btnQuickExportMd.addEventListener('click', exportCurrentDayMarkdown);
+        els.btnExportDayMd.addEventListener('click', exportCurrentDayMarkdown);
+        els.btnExportAllMd.addEventListener('click', exportFullJournalMarkdown);
+        els.btnExportJson.addEventListener('click', exportBackupJson);
+        els.inputImportJson.addEventListener('change', handleImportJson);
+      }
+
+      /* ----------------------------------------------------------------------
+         Initialize App
+         ---------------------------------------------------------------------- */
+      function init() {
+        loadFromStorage();
+        applyTheme(prefs.theme);
+        applyOfficeMode();
+        applySidebarState();
+        bindEvents();
+        navigateToDate(currentDateKey);
+        checkPinOnLoad();
+
+        if (isSyncConfigured()) {
+          syncTodosWithGitHub({ pushChanges: true, showSuccessToast: false });
+        } else {
+          setSyncStatus('local', 'Tasks: Local Only');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
