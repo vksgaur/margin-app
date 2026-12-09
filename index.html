@@ -90,7 +90,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    button, input, textarea {
+    button, input, textarea, select {
       font-family: inherit;
       color: inherit;
     }
@@ -104,6 +104,10 @@
 
     .font-serif {
       font-family: Georgia, "Charter", "Iowan Old Style", "Palatino Linotype", serif;
+    }
+
+    .is-hidden {
+      display: none !important;
     }
 
     /* ==========================================================================
@@ -143,6 +147,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .brand-title {
@@ -170,6 +175,11 @@
     .badge-accent {
       background-color: var(--accent-soft);
       color: var(--accent);
+    }
+
+    .badge-warm {
+      background-color: var(--accent-warm-soft);
+      color: var(--accent-warm);
     }
 
     .date-nav {
@@ -254,6 +264,12 @@
       border-radius: 9px;
     }
 
+    .btn-sm {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
     .sync-dot {
       width: 8px;
       height: 8px;
@@ -266,24 +282,54 @@
     .sync-dot.syncing { background-color: var(--accent-warm); }
     .sync-dot.error { background-color: var(--danger); }
 
+    /* Weekly Backup Reminder Banner */
+    .backup-banner {
+      background-color: var(--accent-warm-soft);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .backup-banner-text {
+      color: var(--text-secondary);
+    }
+
+    .backup-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* ==========================================================================
        4. Main Workspace Grid & Office Mode
        ========================================================================== */
     .workspace {
       flex: 1;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 24px 20px 32px;
+      padding: 24px 20px 40px;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: minmax(320px, 430px) 1fr;
       gap: 24px;
       align-items: start;
     }
 
-    body.office-mode .workspace {
+    .tasks-column {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    body.office-mode .workspace {
+      grid-template-columns: 1fr;
       max-width: 720px;
     }
 
@@ -292,43 +338,36 @@
       display: none !important;
     }
 
-    body.office-mode #tasks-panel {
-      width: 100%;
-      max-width: 680px;
-    }
-
     @media (max-width: 900px) {
       .workspace {
         grid-template-columns: 1fr;
-        padding: 16px 14px 28px;
+        padding: 16px 14px 32px;
       }
       .app-header {
         padding: 10px 14px;
       }
-      .date-label-wrap {
-        min-width: 120px;
-      }
     }
 
+    /* Cards */
     .card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
+      padding: 20px;
       box-shadow: var(--shadow-card);
-      padding: 22px;
     }
 
     .card-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
     }
 
     .card-title {
-      font-size: 15px;
+      font-family: Georgia, "Charter", serif;
+      font-size: 18px;
       font-weight: 600;
       margin: 0;
       color: var(--text-primary);
@@ -341,15 +380,14 @@
     }
 
     /* ==========================================================================
-       5. To-Do Panel
+       5. To-Do Panel, Hashtags, Controls & Per-Task Context Notes
        ========================================================================== */
     .progress-track {
-      width: 100%;
       height: 5px;
-      background-color: var(--bg-subtle);
       border-radius: 999px;
+      background-color: var(--bg-subtle);
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .progress-fill {
@@ -360,19 +398,23 @@
       transition: width 0.25s ease;
     }
 
+    .task-form-wrap {
+      margin-bottom: 12px;
+    }
+
     .task-form {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
     }
 
     .input-field {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 9px 12px;
       font-size: 14px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
-      background-color: var(--bg-subtle);
+      background-color: var(--bg-app);
       color: var(--text-primary);
       outline: none;
       transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -387,6 +429,146 @@
       color: var(--text-muted);
     }
 
+    /* Quick Tag Helper */
+    .quick-tag-helper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background-color: var(--bg-subtle);
+    }
+
+    .quick-tag-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    /* Tag Filter Bar */
+    .tag-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .tag-pill:hover {
+      border-color: var(--accent-warm);
+      color: var(--accent-warm);
+      background-color: var(--accent-warm-soft);
+    }
+
+    .tag-pill.is-active {
+      background-color: var(--accent-warm);
+      border-color: var(--accent-warm);
+      color: #FFFFFF;
+    }
+
+    .tag-pill-count {
+      opacity: 0.78;
+      font-size: 10px;
+    }
+
+    /* Active Cross-Date Tag Banner */
+    .tag-view-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background-color: var(--accent-warm-soft);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .tag-view-banner label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* Filter & Sort Control Strip */
+    .task-controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-pills {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .status-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .status-pill.is-active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .sort-select {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-secondary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Task List */
     .task-list {
       list-style: none;
       margin: 0;
@@ -396,72 +578,148 @@
       gap: 6px;
     }
 
+    .task-group-header {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-warm);
+      padding: 8px 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .task-item {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      flex-direction: column;
+      gap: 6px;
       padding: 9px 10px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid transparent;
+      background-color: var(--bg-app);
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .task-item:hover {
-      background-color: var(--bg-subtle);
+      border-color: var(--border-subtle);
     }
 
     .task-item.is-starred {
       background-color: var(--accent-warm-soft);
-      border-color: rgba(166, 115, 70, 0.22);
+      border-color: var(--border-subtle);
     }
 
     .task-item.is-done {
-      background-color: transparent;
-      border-color: transparent;
+      opacity: 0.65;
+    }
+
+    .task-row-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
     }
 
     .task-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       margin-top: 2px;
-      border: 1.5px solid var(--border-strong);
-      border-radius: 5px;
-      background-color: var(--bg-surface);
+      accent-color: var(--accent);
       cursor: pointer;
       flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
     }
 
-    .task-checkbox:hover {
-      border-color: var(--accent);
+    .task-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    .task-checkbox:checked {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .task-checkbox:checked::after {
-      content: "";
-      width: 5px;
-      height: 9px;
-      border: solid #FFFFFF;
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    .task-text-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 5px;
     }
 
     .task-text {
-      flex: 1;
       font-size: 14px;
       line-height: 1.45;
-      word-break: break-word;
       color: var(--text-primary);
-      cursor: text;
+      word-break: break-word;
+    }
+
+    .task-item.is-done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .inline-hashtag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: var(--accent-warm-soft);
+      color: var(--accent-warm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      text-decoration: none !important;
+    }
+
+    .inline-hashtag:hover {
+      background-color: var(--accent-warm);
+      color: #FFFFFF;
+    }
+
+    .task-date-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .task-note-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .task-note-preview:hover {
+      color: var(--text-secondary);
+    }
+
+    .task-note-editor {
+      margin-left: 26px;
+      margin-top: 2px;
+    }
+
+    .task-note-textarea {
+      width: 100%;
+      min-height: 62px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+    }
+
+    .task-note-textarea:focus {
+      border-color: var(--accent);
     }
 
     .task-edit-input {
@@ -469,18 +727,11 @@
       min-width: 0;
       padding: 4px 8px;
       font-size: 14px;
-      line-height: 1.45;
       border-radius: 7px;
       border: 1px solid var(--accent);
       background-color: var(--bg-surface);
       color: var(--text-primary);
       outline: none;
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-
-    .task-item.is-done .task-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
     }
 
     .task-actions {
@@ -491,8 +742,8 @@
     }
 
     .task-action-btn {
-      padding: 5px;
-      border-radius: 7px;
+      padding: 4px;
+      border-radius: 6px;
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
@@ -509,36 +760,132 @@
       color: var(--accent-warm);
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 26px 12px;
-      font-size: 13px;
-      color: var(--text-muted);
+    .task-action-btn.has-note {
+      color: var(--accent-warm);
+      background-color: var(--accent-warm-soft);
     }
 
     .btn-carry-over {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 8px;
       background-color: var(--accent-warm-soft);
       color: var(--accent-warm);
-      border-color: transparent;
+      border: 1px solid var(--border-subtle);
     }
 
     .btn-carry-over:hover {
-      opacity: 0.9;
-      background-color: var(--accent-warm-soft);
-      color: var(--accent-warm);
+      background-color: var(--accent-warm);
+      color: #FFFFFF;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+      margin-top: 4px;
     }
 
     /* ==========================================================================
-       6. Journal Panel (Full Mode Only)
+       6. Synced Quick Notes / Scratchpad Card
        ========================================================================== */
-    .journal-card {
-      padding: 28px 32px;
+    .quick-notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
     }
 
-    @media (max-width: 640px) {
-      .journal-card {
-        padding: 20px 18px;
-      }
+    .quick-notes-body {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quick-note-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-note-input {
+      width: 100%;
+      min-height: 64px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+    }
+
+    .quick-note-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .quick-note-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-note-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .quick-notes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-note-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-note-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .quick-note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. Journal Panel (Full Mode Only)
+       ========================================================================== */
+    .journal-card {
+      padding: 24px 28px;
     }
 
     .journal-header {
@@ -547,15 +894,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
     }
 
     .journal-date-heading {
       font-family: Georgia, "Charter", serif;
-      font-size: 24px;
-      font-weight: 400;
+      font-size: 22px;
+      font-weight: 600;
       margin: 0;
       color: var(--text-primary);
     }
@@ -564,7 +909,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .anchors-grid.is-collapsed {
@@ -575,37 +920,36 @@
       .anchors-grid {
         grid-template-columns: 1fr;
       }
+      .journal-card {
+        padding: 18px;
+      }
     }
 
     .anchor-box {
-      background-color: var(--bg-subtle);
-      border-radius: 11px;
-      padding: 10px 13px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .anchor-label {
-      display: block;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin-bottom: 4px;
     }
 
     .anchor-input {
-      width: 100%;
       border: none;
       background: transparent;
-      font-family: Georgia, "Charter", serif;
       font-size: 14px;
       color: var(--text-primary);
       outline: none;
-    }
-
-    .anchor-input::placeholder {
-      color: var(--text-muted);
-      opacity: 0.75;
+      width: 100%;
     }
 
     .journal-toolbar {
@@ -614,7 +958,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .mood-list {
@@ -628,13 +974,13 @@
       padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
       color: var(--text-secondary);
-      background-color: transparent;
       transition: all 0.15s ease;
     }
 
     .mood-pill:hover {
-      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
       color: var(--text-primary);
     }
 
@@ -642,59 +988,87 @@
       background-color: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     #journal-body {
       width: 100%;
       min-height: 320px;
       border: none;
-      background: transparent;
-      resize: none;
-      overflow: hidden;
       outline: none;
-      font-family: Georgia, "Charter", serif;
+      resize: none;
+      background: transparent;
+      font-family: Georgia, "Charter", "Iowan Old Style", serif;
       font-size: 17px;
-      line-height: 1.85;
+      line-height: 1.75;
       color: var(--text-primary);
+      padding: 4px 0;
     }
 
     #journal-body::placeholder {
       color: var(--text-muted);
-      opacity: 0.7;
+      font-style: italic;
     }
 
     .journal-footer {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    /* ==========================================================================
-       7. App Footer
-       ========================================================================== */
     .app-footer {
-      padding: 14px 20px;
       text-align: center;
+      padding: 16px;
       font-size: 11px;
       color: var(--text-muted);
       border-top: 1px solid var(--border-subtle);
     }
 
     /* ==========================================================================
-       8. Modals & Overlays (Explicit display: none / display: flex)
+       8. Modals, Overlays & Toast (Explicit CSS Visibility)
        ========================================================================== */
+    .overlay-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(22, 24, 26, 0.55);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-screen.is-open {
+      display: flex;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-modal);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      background-color: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      background-color: rgba(22, 24, 26, 0.48);
+      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -705,18 +1079,18 @@
     }
 
     .modal-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
+      padding: 22px 24px;
       box-shadow: var(--shadow-modal);
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .modal-header {
@@ -730,7 +1104,7 @@
     .modal-title {
       font-family: Georgia, "Charter", serif;
       font-size: 20px;
-      font-weight: 500;
+      font-weight: 600;
       margin: 0;
     }
 
@@ -738,20 +1112,20 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .modal-section:first-of-type {
-      border-top: none;
-      padding-top: 0;
+    .modal-section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
     }
 
     .section-label {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
       margin: 0;
     }
@@ -776,6 +1150,7 @@
 
     .field-label {
       font-size: 12px;
+      font-weight: 500;
       color: var(--text-secondary);
     }
 
@@ -786,8 +1161,8 @@
 
     .status-box {
       font-size: 12px;
-      padding: 9px 12px;
-      border-radius: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
       background-color: var(--bg-subtle);
       color: var(--text-secondary);
       line-height: 1.45;
@@ -803,6 +1178,13 @@
       color: var(--danger);
     }
 
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .row-between {
       display: flex;
       align-items: center;
@@ -810,125 +1192,76 @@
       gap: 12px;
     }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
     .modal-footer {
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
       color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    /* Full-screen Veil & PIN Overlays */
-    .overlay-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9998;
-      background-color: var(--bg-app);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .overlay-screen.is-open {
-      display: flex;
-    }
-
-    .overlay-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 32px 26px;
-      width: 100%;
-      max-width: 340px;
-      box-shadow: var(--shadow-modal);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 10000;
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12px;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 13px;
       font-weight: 500;
-      box-shadow: var(--shadow-modal);
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      z-index: 80;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .toast.is-visible {
       opacity: 1;
-    }
-
-    /* Utility */
-    .is-hidden {
-      display: none !important;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-
-  <!-- ========================================================================
-       MAIN APP SHELL
-       ======================================================================== -->
   <div id="app-shell">
+    <!-- HEADER -->
     <header class="app-header">
-      <!-- Left: Brand & Mode Badge -->
       <div class="header-left">
         <h1 id="brand-title" class="brand-title">Margin</h1>
         <span id="office-badge" class="badge badge-accent is-hidden">Office Mode</span>
-      </div>
-
-      <!-- Center: Date Navigator -->
-      <div class="header-center date-nav">
-        <button id="btn-prev-day" type="button" class="btn btn-icon" title="Previous Day" aria-label="Previous Day">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <div class="date-label-wrap">
-          <div id="date-label-main" class="date-label-main"></div>
-          <div id="date-label-sub" class="date-label-sub"></div>
-        </div>
-        <button id="btn-next-day" type="button" class="btn btn-icon" title="Next Day" aria-label="Next Day">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-        <button id="btn-today" type="button" class="btn btn-outline">Today</button>
-      </div>
-
-      <!-- Right: Sync Status, Theme, Veil, Settings -->
-      <div class="header-right">
-        <button id="btn-sync-pill" type="button" class="btn btn-outline" title="Configure GitHub Tasks Sync">
+        <button id="btn-sync-pill" type="button" class="btn btn-outline" title="Configure GitHub Split-Sync (Tasks &amp; Quick Notes)">
           <span id="sync-dot" class="sync-dot"></span>
           <span id="sync-pill-text">Tasks: Local Only</span>
         </button>
+      </div>
 
-        <button id="btn-theme" type="button" class="btn btn-outline" title="Switch Theme (Paper / Sepia / Night)">
+      <div class="header-center">
+        <div class="date-nav">
+          <button id="btn-prev-day" type="button" class="btn btn-icon btn-outline" aria-label="Previous Day" title="Previous Day">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="date-label-wrap">
+            <div id="date-label-main" class="date-label-main"></div>
+            <div id="date-label-sub" class="date-label-sub"></div>
+          </div>
+          <button id="btn-next-day" type="button" class="btn btn-icon btn-outline" aria-label="Next Day" title="Next Day">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <button id="btn-today" type="button" class="btn btn-outline">Today</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-theme" type="button" class="btn btn-outline" title="Switch Theme">
           <span id="theme-label">Paper</span>
         </button>
-
-        <button id="btn-veil" type="button" class="btn btn-outline journal-only" title="Hide Screen (Esc)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        <button id="btn-veil" type="button" class="btn btn-outline journal-only" title="Hide workspace (Esc)">
           <span>Veil</span>
         </button>
-
         <button id="btn-settings" type="button" class="btn btn-outline" title="Settings &amp; Sync">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span>Settings</span>
@@ -936,35 +1269,107 @@
       </div>
     </header>
 
+    <!-- WEEKLY BACKUP REMINDER BANNER (Full Mode Only) -->
+    <div id="backup-banner" class="backup-banner journal-only is-hidden" role="status" aria-live="polite">
+      <span id="backup-banner-text" class="backup-banner-text">It’s been over a week since your last journal backup.</span>
+      <div class="backup-banner-actions">
+        <button id="btn-banner-export" type="button" class="btn btn-outline">Export JSON</button>
+        <button id="btn-banner-later" type="button" class="btn">Later</button>
+      </div>
+    </div>
+
     <!-- MAIN WORKSPACE -->
     <main class="workspace">
-      <!-- TO-DO PANEL -->
-      <section id="tasks-panel" class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Daily Action</h2>
-            <p id="task-progress-text" class="card-subtitle">No tasks yet</p>
+      <!-- SYNCED COLUMN: TO-DO LIST + QUICK NOTES -->
+      <div class="tasks-column">
+        <!-- TO-DO PANEL -->
+        <section id="tasks-panel" class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daily Action</h2>
+              <p id="task-progress-text" class="card-subtitle">No tasks yet</p>
+            </div>
+            <button id="btn-carry-over" type="button" class="btn btn-carry-over is-hidden" title="Pull unfinished tasks from your most recent prior day">
+              Carry Over
+            </button>
           </div>
-          <button id="btn-carry-over" type="button" class="btn btn-carry-over is-hidden" title="Pull unfinished tasks from your most recent prior day">
-            Carry Over
-          </button>
-        </div>
 
-        <div class="progress-track">
-          <div id="task-progress-fill" class="progress-fill"></div>
-        </div>
+          <div class="progress-track">
+            <div id="task-progress-fill" class="progress-fill"></div>
+          </div>
 
-        <form id="task-form" class="task-form">
-          <input id="task-input" type="text" class="input-field" placeholder="Add a task or intention..." autocomplete="off" />
-          <button type="submit" class="btn btn-primary">Add</button>
-        </form>
+          <div class="task-form-wrap">
+            <form id="task-form" class="task-form">
+              <input id="task-input" type="text" class="input-field" placeholder="Add a task (use #tag to group)..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+            <div id="quick-tag-helper" class="quick-tag-helper is-hidden"></div>
+          </div>
 
-        <ul id="task-list" class="task-list"></ul>
+          <!-- Tag Filter Bar (Only shown when at least one #hashtag exists) -->
+          <div id="tag-filter-bar" class="tag-filter-bar is-hidden" role="group" aria-label="Filter by hashtag"></div>
 
-        <div id="task-empty" class="empty-state">
-          What matters most today? Star up to 3 tasks as your Top Focus.
-        </div>
-      </section>
+          <!-- Active Cross-Date Tag Banner -->
+          <div id="tag-view-banner" class="tag-view-banner is-hidden">
+            <span id="tag-view-label">Showing pending tasks for #tag across all dates</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label>
+                <input id="toggle-tag-completed" type="checkbox" />
+                Include done
+              </label>
+              <button id="btn-clear-tag" type="button" class="btn btn-sm btn-outline">Clear</button>
+            </div>
+          </div>
+
+          <!-- Status Filter & Sort Strip -->
+          <div class="task-controls-strip">
+            <div id="status-pills" class="status-pills" role="group" aria-label="Filter by status">
+              <button type="button" class="status-pill is-active" data-status="all">All</button>
+              <button type="button" class="status-pill" data-status="pending">Pending</button>
+              <button type="button" class="status-pill" data-status="done">Done</button>
+            </div>
+            <select id="task-sort-select" class="sort-select" aria-label="Sort tasks">
+              <option value="focus">Focus First</option>
+              <option value="tag">Group by #Tag</option>
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+
+          <ul id="task-list" class="task-list"></ul>
+
+          <div id="task-empty" class="empty-state">
+            What matters most today? Star up to 3 tasks as your Top Focus, or add #tags to group them.
+          </div>
+        </section>
+
+        <!-- SYNCED QUICK NOTES / SCRATCHPAD PANEL -->
+        <section id="quick-notes-panel" class="card">
+          <div id="quick-notes-header" class="quick-notes-header" role="button" tabindex="0" aria-expanded="true">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 class="card-title">Quick Notes</h2>
+              <span class="badge badge-warm">Quick Notes &middot; Synced</span>
+            </div>
+            <button id="btn-toggle-quick-notes" type="button" class="btn btn-sm btn-outline" aria-label="Toggle Quick Notes">Hide</button>
+          </div>
+
+          <div id="quick-notes-body" class="quick-notes-body">
+            <div class="quick-note-form">
+              <textarea id="quick-note-input" class="quick-note-input" placeholder="Jot down a nagging thought or quick office note..."></textarea>
+              <div class="quick-note-form-footer">
+                <span class="quick-note-hint">Ctrl+Enter / Cmd+Enter to save</span>
+                <button id="btn-add-quick-note" type="button" class="btn btn-primary">Add Note</button>
+              </div>
+            </div>
+
+            <ul id="quick-notes-list" class="quick-notes-list"></ul>
+
+            <div id="quick-notes-empty" class="empty-state" style="padding:14px 10px;">
+              No quick notes yet. Anything you jot here syncs with your tasks.
+            </div>
+          </div>
+        </section>
+      </div>
 
       <!-- JOURNAL PANEL (Full Mode Only) -->
       <section id="journal-panel" class="card journal-card">
@@ -1009,7 +1414,7 @@
     </main>
 
     <footer class="app-footer">
-      Margin v1.2.2 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
+      Margin v1.3.0 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
     </footer>
   </div>
 
@@ -1049,11 +1454,11 @@
         </button>
       </div>
 
-      <!-- SECTION 1: GITHUB SPLIT-SYNC (TASKS ONLY) -->
+      <!-- SECTION 1: GITHUB SPLIT-SYNC (TASKS & QUICK NOTES ONLY) -->
       <div id="github-sync-section" class="modal-section">
-        <h3 class="section-label">GitHub Split-Sync (Tasks Only)</h3>
+        <h3 class="section-label">GitHub Split-Sync (Tasks &amp; Quick Notes Only)</h3>
         <div class="status-box">
-          <strong>Strict Isolation:</strong> Only <code>todos.json</code> is synced to your private GitHub repository. Your journal is never read or sent by sync.
+          <strong>Strict Isolation:</strong> Only <code>todos.json</code> (tasks, task context notes, and Quick Notes) is synced to your private GitHub repository. Your journal is never read or sent by sync.
         </div>
 
         <div class="form-grid">
@@ -1095,7 +1500,7 @@
         <h3 class="section-label">Office Mode</h3>
         <div class="row-between">
           <div>
-            <div style="font-size:13px; font-weight:500;">Tasks-Only Workspace</div>
+            <div style="font-size:13px; font-weight:500;">Tasks &amp; Quick Notes Workspace</div>
             <div style="font-size:12px; color:var(--text-muted);">Hides the journal completely and never loads journal text into the page.</div>
           </div>
           <input id="toggle-office-mode" type="checkbox" class="task-checkbox" aria-label="Toggle Office Mode" />
@@ -1121,6 +1526,7 @@
       <!-- SECTION 4: LOCAL BACKUP & EXPORT -->
       <div class="modal-section">
         <h3 class="section-label">Local Backup &amp; Export</h3>
+        <div id="backup-last-status" style="font-size:12px; color:var(--text-muted);">Last JSON backup: Never</div>
         <div class="btn-row">
           <button id="btn-export-json" type="button" class="btn btn-outline">Export All (.json)</button>
           <button id="btn-export-md" type="button" class="btn btn-outline journal-only">Export Journal (.md)</button>
@@ -1132,7 +1538,7 @@
       </div>
 
       <div class="modal-footer">
-        <span>Margin v1.2.2</span>
+        <span>Margin v1.3.0</span>
         <span>100% Self-Contained</span>
       </div>
     </div>
@@ -1153,7 +1559,14 @@
          ---------------------------------------------------------------------- */
       const KEY_JOURNAL = 'margin_app_v1_journal';
       const KEY_TODOS = 'margin_app_v1_todos';
+      const KEY_QUICK_NOTES = 'margin_app_v1_quick_notes';
       const KEY_SETTINGS = 'margin_app_v1_settings';
+      const KEY_LAST_BACKUP = 'margin_app_v1_last_backup';
+      const KEY_BACKUP_SNOOZE = 'margin_app_v1_backup_snooze';
+
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const WEEK_MS = 7 * DAY_MS;
+      const HASHTAG_RE = /(^|\s)(#[a-zA-Z0-9_-]+)/g;
 
       const THEMES = ['paper', 'sepia', 'night'];
       const THEME_LABELS = { paper: 'Paper', sepia: 'Sepia', night: 'Night' };
@@ -1179,7 +1592,7 @@
           const el = $(id);
           if (el) el.addEventListener(evt, fn);
         } catch (err) {
-          // Fail silently so one bad binding never breaks the app
+          // Defensive binding
         }
       }
 
@@ -1223,6 +1636,65 @@
         return formatDateKey(new Date());
       }
 
+      function formatShortDate(key) {
+        const d = parseDateKey(key);
+        return d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' });
+      }
+
+      function formatNoteTimestamp(ms) {
+        const d = new Date(Number(ms) || Date.now());
+        const datePart = d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' });
+        const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${datePart} · ${timePart}`;
+      }
+
+      function extractHashtags(text) {
+        const tags = [];
+        const seen = new Set();
+        const str = String(text || '');
+        HASHTAG_RE.lastIndex = 0;
+        let match;
+        while ((match = HASHTAG_RE.exec(str)) !== null) {
+          const tag = match[2].toLowerCase();
+          if (!seen.has(tag)) {
+            seen.add(tag);
+            tags.push(tag);
+          }
+        }
+        return tags;
+      }
+
+      function renderTextWithHashtags(container, text, onTagClick) {
+        container.textContent = '';
+        const str = String(text || '');
+        HASHTAG_RE.lastIndex = 0;
+        let lastIdx = 0;
+        let match;
+        while ((match = HASHTAG_RE.exec(str)) !== null) {
+          const leadingSpace = match[1];
+          const tagToken = match[2];
+          const tagStart = match.index + leadingSpace.length;
+
+          if (tagStart > lastIdx) {
+            container.appendChild(document.createTextNode(str.slice(lastIdx, tagStart)));
+          }
+
+          const pill = document.createElement('span');
+          pill.className = 'inline-hashtag';
+          pill.textContent = tagToken;
+          pill.title = `Filter by ${tagToken}`;
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (onTagClick) onTagClick(tagToken.toLowerCase());
+          });
+          container.appendChild(pill);
+          lastIdx = tagStart + tagToken.length;
+        }
+        if (lastIdx < str.length) {
+          container.appendChild(document.createTextNode(str.slice(lastIdx)));
+        }
+      }
+
       /* ----------------------------------------------------------------------
          State
          ---------------------------------------------------------------------- */
@@ -1235,12 +1707,23 @@
         github: { owner: '', repo: '', branch: 'main', token: '' }
       };
 
-      let todosMap = {};    // { "YYYY-MM-DD": [ { id, text, done, starred, updatedAt, deleted } ] }
-      let journalMap = {};  // { "YYYY-MM-DD": { morning, evening, mood, body, updatedAt } } — NEVER synced
+      let todosMap = {};     // { "YYYY-MM-DD": [ { id, text, note, done, starred, updatedAt, deleted } ] }
+      let quickNotes = [];   // [ { id, text, createdAt, updatedAt, deleted } ]
+      let journalMap = {};   // { "YYYY-MM-DD": { morning, evening, mood, body, updatedAt } } — NEVER synced
 
       let currentDateKey = getTodayKey();
       let editingTaskId = null;
+      let expandedNoteTaskId = null;
+      let editingQuickNoteId = null;
+
+      // Filter & Sort State
+      let activeTagFilter = null;        // e.g. "#unit-a" or null
+      let includeCompletedInTag = false;
+      let statusFilter = 'all';          // 'all' | 'pending' | 'done'
+      let sortMode = 'focus';            // 'focus' | 'tag' | 'newest' | 'oldest'
+
       let anchorsOpen = true;
+      let quickNotesOpen = true;
       let promptIndex = -1;
       let toastTimer = null;
       let saveTimer = null;
@@ -1317,7 +1800,6 @@
         if (badge) badge.classList.toggle('is-hidden', !office);
 
         if (office) {
-          // Ensure journal DOM fields are always empty in Office Mode
           if ($('anchor-morning')) $('anchor-morning').value = '';
           if ($('anchor-evening')) $('anchor-evening').value = '';
           if ($('journal-body')) $('journal-body').value = '';
@@ -1347,10 +1829,22 @@
         return {
           id: String(t.id || `${now}-${Math.random().toString(36).slice(2, 8)}`),
           text: String(t.text || ''),
+          note: typeof t.note === 'string' ? t.note : '',
           done: Boolean(t.done),
           starred: Boolean(t.starred !== undefined ? t.starred : t.focus),
           updatedAt: Number(t.updatedAt) || now,
           deleted: Boolean(t.deleted)
+        };
+      }
+
+      function normalizeQuickNote(n) {
+        const now = Date.now();
+        return {
+          id: String(n.id || `${now}-${Math.random().toString(36).slice(2, 8)}`),
+          text: String(n.text || ''),
+          createdAt: Number(n.createdAt) || Number(n.updatedAt) || now,
+          updatedAt: Number(n.updatedAt) || Number(n.createdAt) || now,
+          deleted: Boolean(n.deleted)
         };
       }
 
@@ -1380,6 +1874,9 @@
           });
         }
 
+        const savedQuickNotes = storageGet(KEY_QUICK_NOTES, []);
+        quickNotes = Array.isArray(savedQuickNotes) ? savedQuickNotes.map(normalizeQuickNote) : [];
+
         // STRICT ISOLATION: Never load journal into memory when Office Mode is active
         if (!isOfficeMode()) {
           const savedJournal = storageGet(KEY_JOURNAL, {});
@@ -1391,6 +1888,13 @@
 
       function saveTodos(triggerSync) {
         storageSet(KEY_TODOS, todosMap);
+        if (triggerSync && isGitHubConfigured()) {
+          scheduleDebouncedPush();
+        }
+      }
+
+      function saveQuickNotes(triggerSync) {
+        storageSet(KEY_QUICK_NOTES, quickNotes);
         if (triggerSync && isGitHubConfigured()) {
           scheduleDebouncedPush();
         }
@@ -1424,6 +1928,136 @@
       }
 
       /* ----------------------------------------------------------------------
+         Hashtag Discovery, Tag Filter Bar & Quick Tag Helper
+         ---------------------------------------------------------------------- */
+      function collectAllTags() {
+        const counts = new Map(); // tag -> { pending, total, lastUsed }
+        Object.keys(todosMap).forEach(dateKey => {
+          const list = Array.isArray(todosMap[dateKey]) ? todosMap[dateKey] : [];
+          list.forEach(t => {
+            if (t.deleted) return;
+            const tags = extractHashtags(t.text);
+            tags.forEach(tag => {
+              const cur = counts.get(tag) || { pending: 0, total: 0, lastUsed: 0 };
+              cur.total++;
+              if (!t.done) cur.pending++;
+              if (t.updatedAt > cur.lastUsed) cur.lastUsed = t.updatedAt;
+              counts.set(tag, cur);
+            });
+          });
+        });
+        return counts;
+      }
+
+      function toggleTagFilter(tag) {
+        if (activeTagFilter === tag) {
+          activeTagFilter = null;
+        } else {
+          activeTagFilter = tag;
+        }
+        renderTasks();
+      }
+
+      function renderTagFilterBar() {
+        const bar = $('tag-filter-bar');
+        const banner = $('tag-view-banner');
+        const bannerLabel = $('tag-view-label');
+        if (!bar) return;
+
+        const tagMap = collectAllTags();
+        const entries = Array.from(tagMap.entries()).sort((a, b) => {
+          if (b[1].pending !== a[1].pending) return b[1].pending - a[1].pending;
+          return a[0].localeCompare(b[0]);
+        });
+
+        if (entries.length === 0) {
+          bar.classList.add('is-hidden');
+          if (activeTagFilter) activeTagFilter = null;
+          if (banner) banner.classList.add('is-hidden');
+          return;
+        }
+
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'tag-pill' + (!activeTagFilter ? ' is-active' : '');
+        allBtn.textContent = 'All';
+        allBtn.addEventListener('click', () => {
+          activeTagFilter = null;
+          renderTasks();
+        });
+        bar.appendChild(allBtn);
+
+        entries.forEach(([tag, info]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tag-pill' + (activeTagFilter === tag ? ' is-active' : '');
+          btn.innerHTML = `<span>${tag}</span> <span class="tag-pill-count">(${info.pending})</span>`;
+          btn.addEventListener('click', () => toggleTagFilter(tag));
+          bar.appendChild(btn);
+        });
+
+        if (banner) {
+          if (activeTagFilter) {
+            banner.classList.remove('is-hidden');
+            if (bannerLabel) {
+              bannerLabel.textContent = includeCompletedInTag
+                ? `All tasks for ${activeTagFilter} across all dates`
+                : `Pending tasks for ${activeTagFilter} across all dates`;
+            }
+            if ($('toggle-tag-completed')) {
+              $('toggle-tag-completed').checked = includeCompletedInTag;
+            }
+          } else {
+            banner.classList.add('is-hidden');
+          }
+        }
+      }
+
+      function renderQuickTagHelper(show) {
+        const helper = $('quick-tag-helper');
+        if (!helper) return;
+        const tagMap = collectAllTags();
+        const recentTags = Array.from(tagMap.entries())
+          .sort((a, b) => b[1].lastUsed - a[1].lastUsed)
+          .slice(0, 8)
+          .map(e => e[0]);
+
+        if (!show || recentTags.length === 0) {
+          helper.classList.add('is-hidden');
+          return;
+        }
+
+        helper.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.className = 'quick-tag-label';
+        lbl.textContent = 'Add tag:';
+        helper.appendChild(lbl);
+
+        recentTags.forEach(tag => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tag-pill';
+          btn.textContent = tag;
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const inp = $('task-input');
+            if (!inp) return;
+            const cur = inp.value;
+            if (!cur.toLowerCase().includes(tag)) {
+              inp.value = cur.trim() ? `${cur.trim()} ${tag} ` : `${tag} `;
+            }
+            inp.focus();
+          });
+          helper.appendChild(btn);
+        });
+
+        helper.classList.remove('is-hidden');
+      }
+
+      /* ----------------------------------------------------------------------
          To-Do Panel Logic
          ---------------------------------------------------------------------- */
       function getDayTasks(key) {
@@ -1453,6 +2087,10 @@
       function renderCarryOver() {
         const btn = $('btn-carry-over');
         if (!btn) return;
+        if (activeTagFilter) {
+          btn.classList.add('is-hidden');
+          return;
+        }
         const found = findMostRecentUnfinishedDay();
         if (!found) {
           btn.classList.add('is-hidden');
@@ -1476,6 +2114,7 @@
             targetList.push({
               id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
               text: t.text,
+              note: t.note || '',
               done: false,
               starred: false,
               updatedAt: now,
@@ -1494,6 +2133,280 @@
         }
       }
 
+      function sortWrappedTasks(items) {
+        return [...items].sort((a, b) => {
+          if (sortMode === 'newest') {
+            return b.task.updatedAt - a.task.updatedAt;
+          }
+          if (sortMode === 'oldest') {
+            return a.task.updatedAt - b.task.updatedAt;
+          }
+          // Default 'focus' (and within 'tag' groups)
+          if (a.task.done !== b.task.done) return a.task.done ? 1 : -1;
+          if (a.task.starred !== b.task.starred) return a.task.starred ? -1 : 1;
+          if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
+          return a.task.updatedAt - b.task.updatedAt;
+        });
+      }
+
+      function buildTaskElement(task, dateKey, showDatePill) {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.starred && !task.done ? ' is-starred' : '') + (task.done ? ' is-done' : '');
+
+        const rowMain = document.createElement('div');
+        rowMain.className = 'task-row-main';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'task-checkbox';
+        cb.checked = task.done;
+        cb.setAttribute('aria-label', `Complete ${task.text}`);
+        cb.addEventListener('change', () => {
+          task.done = cb.checked;
+          task.updatedAt = Date.now();
+          saveTodos(true);
+          renderTasks();
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        // Inline Edit Mode
+        if (editingTaskId === task.id) {
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.className = 'task-edit-input';
+          editInput.value = task.text;
+          editInput.setAttribute('aria-label', 'Edit task');
+
+          let editSettled = false;
+
+          const commitEdit = () => {
+            if (editSettled) return;
+            editSettled = true;
+            const trimmed = editInput.value.trim();
+            editingTaskId = null;
+            if (trimmed && trimmed !== task.text) {
+              task.text = trimmed;
+              task.updatedAt = Date.now();
+              saveTodos(true);
+            }
+            renderTasks();
+          };
+
+          const cancelEdit = () => {
+            if (editSettled) return;
+            editSettled = true;
+            editingTaskId = null;
+            renderTasks();
+          };
+
+          editInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitEdit();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              cancelEdit();
+            }
+          });
+
+          editInput.addEventListener('blur', () => commitEdit());
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'task-action-btn';
+          saveBtn.style.color = 'var(--accent)';
+          saveBtn.title = 'Save changes';
+          saveBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          saveBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            commitEdit();
+          });
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'task-action-btn';
+          cancelBtn.title = 'Cancel editing';
+          cancelBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          cancelBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            cancelEdit();
+          });
+
+          actions.append(saveBtn, cancelBtn);
+          rowMain.append(cb, editInput, actions);
+          li.appendChild(rowMain);
+
+          setTimeout(() => {
+            editInput.focus();
+            editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+          }, 0);
+          return li;
+        }
+
+        const contentCol = document.createElement('div');
+        contentCol.className = 'task-content';
+
+        const textLine = document.createElement('div');
+        textLine.className = 'task-text-line';
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'task-text';
+        textSpan.title = 'Double-click to edit';
+        renderTextWithHashtags(textSpan, task.text, (tag) => toggleTagFilter(tag));
+        textSpan.addEventListener('dblclick', () => {
+          editingTaskId = task.id;
+          renderTasks();
+        });
+        textLine.appendChild(textSpan);
+
+        if (showDatePill && dateKey !== currentDateKey) {
+          const dPill = document.createElement('span');
+          dPill.className = 'task-date-pill';
+          dPill.textContent = formatShortDate(dateKey);
+          textLine.appendChild(dPill);
+        }
+
+        contentCol.appendChild(textLine);
+
+        const hasNote = Boolean(task.note && task.note.trim());
+        const isNoteExpanded = expandedNoteTaskId === task.id;
+
+        if (hasNote && !isNoteExpanded) {
+          const preview = document.createElement('div');
+          preview.className = 'task-note-preview';
+          preview.textContent = task.note.trim();
+          preview.title = 'Click to view/edit context note';
+          preview.addEventListener('click', () => {
+            expandedNoteTaskId = task.id;
+            renderTasks();
+          });
+          contentCol.appendChild(preview);
+        }
+
+        // Context Note Button
+        const noteBtn = document.createElement('button');
+        noteBtn.type = 'button';
+        noteBtn.className = 'task-action-btn' + (hasNote || isNoteExpanded ? ' has-note' : '');
+        noteBtn.title = hasNote ? 'View/Edit context note' : 'Add context note';
+        noteBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>';
+        noteBtn.addEventListener('click', () => {
+          expandedNoteTaskId = isNoteExpanded ? null : task.id;
+          renderTasks();
+        });
+        actions.appendChild(noteBtn);
+
+        // Star (Top 3 Focus)
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.className = 'task-action-btn' + (task.starred ? ' starred' : '');
+        starBtn.title = task.starred ? 'Remove from Top Focus' : 'Mark as Top Focus (max 3)';
+        starBtn.innerHTML = task.starred
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+        starBtn.addEventListener('click', () => {
+          const dayTasks = getActiveTasks(dateKey);
+          const activeStarred = dayTasks.filter(t => t.starred && !t.done).length;
+          if (!task.starred && activeStarred >= 3) {
+            showToast('Top Focus is limited to 3 tasks per day.');
+            return;
+          }
+          task.starred = !task.starred;
+          task.updatedAt = Date.now();
+          saveTodos(true);
+          renderTasks();
+        });
+        actions.appendChild(starBtn);
+
+        // Edit button
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'task-action-btn';
+        editBtn.title = 'Edit task';
+        editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+        editBtn.addEventListener('click', () => {
+          editingTaskId = task.id;
+          renderTasks();
+        });
+        actions.appendChild(editBtn);
+
+        // Reflect button (Full Mode only)
+        if (!isOfficeMode()) {
+          const reflectBtn = document.createElement('button');
+          reflectBtn.type = 'button';
+          reflectBtn.className = 'task-action-btn';
+          reflectBtn.title = 'Reflect in journal';
+          reflectBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>';
+          reflectBtn.addEventListener('click', () => {
+            appendReflectionToJournal(task.text);
+          });
+          actions.appendChild(reflectBtn);
+        }
+
+        // Delete button (tombstone)
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'task-action-btn';
+        delBtn.title = 'Delete task';
+        delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        delBtn.addEventListener('click', () => {
+          task.deleted = true;
+          task.updatedAt = Date.now();
+          if (expandedNoteTaskId === task.id) expandedNoteTaskId = null;
+          saveTodos(true);
+          renderTasks();
+        });
+        actions.appendChild(delBtn);
+
+        rowMain.append(cb, contentCol, actions);
+        li.appendChild(rowMain);
+
+        // Collapsible Context Note Editor
+        if (isNoteExpanded) {
+          const noteWrap = document.createElement('div');
+          noteWrap.className = 'task-note-editor';
+
+          const ta = document.createElement('textarea');
+          ta.className = 'task-note-textarea';
+          ta.placeholder = 'Add context, reference details, or sub-notes...';
+          ta.value = task.note || '';
+
+          ta.addEventListener('input', () => {
+            task.note = ta.value;
+            task.updatedAt = Date.now();
+            saveTodos(true);
+          });
+
+          ta.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              ta.blur();
+            }
+          });
+
+          ta.addEventListener('blur', () => {
+            task.note = ta.value;
+            task.updatedAt = Date.now();
+            saveTodos(true);
+            expandedNoteTaskId = null;
+            renderTasks();
+          });
+
+          noteWrap.appendChild(ta);
+          li.appendChild(noteWrap);
+
+          setTimeout(() => {
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+          }, 0);
+        }
+
+        return li;
+      }
+
       function renderTasks() {
         const listEl = $('task-list');
         const emptyEl = $('task-empty');
@@ -1501,199 +2414,278 @@
         const progressFill = $('task-progress-fill');
         if (!listEl) return;
 
-        const tasks = getActiveTasks(currentDateKey);
-        const sorted = [...tasks].sort((a, b) => {
-          if (a.done !== b.done) return a.done ? 1 : -1;
-          if (a.starred !== b.starred) return a.starred ? -1 : 1;
-          return a.updatedAt - b.updatedAt;
-        });
+        renderTagFilterBar();
 
-        listEl.innerHTML = '';
-        if (emptyEl) emptyEl.classList.toggle('is-hidden', tasks.length > 0);
+        // Gather items: either cross-date for activeTagFilter, or currentDateKey
+        let wrapped = [];
+        if (activeTagFilter) {
+          Object.keys(todosMap).forEach(dateKey => {
+            const dayList = getActiveTasks(dateKey);
+            dayList.forEach(t => {
+              const tags = extractHashtags(t.text);
+              if (tags.includes(activeTagFilter)) {
+                if (includeCompletedInTag || !t.done) {
+                  wrapped.push({ task: t, dateKey });
+                }
+              }
+            });
+          });
+        } else {
+          getActiveTasks(currentDateKey).forEach(t => {
+            wrapped.push({ task: t, dateKey: currentDateKey });
+          });
+        }
 
-        const doneCount = tasks.filter(t => t.done).length;
-        const total = tasks.length;
+        // Progress bar reflects current view before status filter
+        const total = wrapped.length;
+        const doneCount = wrapped.filter(w => w.task.done).length;
         const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
         if (progressText) {
-          progressText.textContent = total === 0 ? 'No tasks yet' : `${doneCount} of ${total} completed`;
+          if (activeTagFilter) {
+            progressText.textContent = total === 0
+              ? `No tasks for ${activeTagFilter}`
+              : `${total} task${total === 1 ? '' : 's'} for ${activeTagFilter}`;
+          } else {
+            progressText.textContent = total === 0 ? 'No tasks yet' : `${doneCount} of ${total} completed`;
+          }
         }
         if (progressFill) {
           progressFill.style.width = `${pct}%`;
         }
 
-        sorted.forEach(task => {
-          const li = document.createElement('li');
-          li.className = 'task-item' + (task.starred && !task.done ? ' is-starred' : '') + (task.done ? ' is-done' : '');
+        // Apply Status Filter
+        let filtered = wrapped;
+        if (statusFilter === 'pending') {
+          filtered = wrapped.filter(w => !w.task.done);
+        } else if (statusFilter === 'done') {
+          filtered = wrapped.filter(w => w.task.done);
+        }
 
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.className = 'task-checkbox';
-          cb.checked = task.done;
-          cb.setAttribute('aria-label', `Complete ${task.text}`);
-          cb.addEventListener('change', () => {
-            task.done = cb.checked;
-            task.updatedAt = Date.now();
-            saveTodos(true);
-            renderTasks();
+        listEl.innerHTML = '';
+        if (emptyEl) {
+          emptyEl.classList.toggle('is-hidden', filtered.length > 0);
+          if (filtered.length === 0) {
+            emptyEl.textContent = activeTagFilter
+              ? `No matching tasks for ${activeTagFilter}.`
+              : (total > 0 ? 'No tasks match the current filter.' : 'What matters most today? Star up to 3 tasks as your Top Focus, or add #tags to group them.');
+          }
+        }
+
+        const showDatePill = Boolean(activeTagFilter);
+
+        if (sortMode === 'tag' && !activeTagFilter) {
+          // Group by primary #tag, Untagged at the bottom
+          const groups = new Map();
+          filtered.forEach(w => {
+            const tags = extractHashtags(w.task.text);
+            const groupKey = tags.length > 0 ? tags[0] : 'Untagged';
+            if (!groups.has(groupKey)) groups.set(groupKey, []);
+            groups.get(groupKey).push(w);
           });
 
-          const actions = document.createElement('div');
-          actions.className = 'task-actions';
+          const groupKeys = Array.from(groups.keys()).sort((a, b) => {
+            if (a === 'Untagged') return 1;
+            if (b === 'Untagged') return -1;
+            return a.localeCompare(b);
+          });
 
-          // Inline Edit Mode
-          if (editingTaskId === task.id) {
-            const editInput = document.createElement('input');
-            editInput.type = 'text';
-            editInput.className = 'task-edit-input';
-            editInput.value = task.text;
-            editInput.setAttribute('aria-label', 'Edit task');
+          groupKeys.forEach(gKey => {
+            const headerLi = document.createElement('li');
+            headerLi.className = 'task-group-header';
+            const gItems = sortWrappedTasks(groups.get(gKey));
+            headerLi.innerHTML = `<span>${gKey}</span><span>${gItems.length}</span>`;
+            listEl.appendChild(headerLi);
+            gItems.forEach(w => {
+              listEl.appendChild(buildTaskElement(w.task, w.dateKey, showDatePill));
+            });
+          });
+        } else {
+          const sorted = sortWrappedTasks(filtered);
+          sorted.forEach(w => {
+            listEl.appendChild(buildTaskElement(w.task, w.dateKey, showDatePill));
+          });
+        }
 
-            let editSettled = false;
+        renderCarryOver();
+      }
 
-            const commitEdit = () => {
-              if (editSettled) return;
-              editSettled = true;
-              const trimmed = editInput.value.trim();
-              editingTaskId = null;
-              if (trimmed && trimmed !== task.text) {
-                task.text = trimmed;
-                task.updatedAt = Date.now();
-                saveTodos(true);
+      /* ----------------------------------------------------------------------
+         Synced Quick Notes / Scratchpad Logic
+         ---------------------------------------------------------------------- */
+      function addQuickNote() {
+        const inp = $('quick-note-input');
+        if (!inp) return;
+        const text = inp.value.trim();
+        if (!text) return;
+        const now = Date.now();
+        quickNotes.push({
+          id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+          text,
+          createdAt: now,
+          updatedAt: now,
+          deleted: false
+        });
+        inp.value = '';
+        saveQuickNotes(true);
+        renderQuickNotes();
+      }
+
+      function renderQuickNotes() {
+        const listEl = $('quick-notes-list');
+        const emptyEl = $('quick-notes-empty');
+        if (!listEl) return;
+
+        const active = quickNotes
+          .filter(n => !n.deleted)
+          .sort((a, b) => b.createdAt - a.createdAt);
+
+        listEl.innerHTML = '';
+        if (emptyEl) emptyEl.classList.toggle('is-hidden', active.length > 0);
+
+        active.forEach(note => {
+          const li = document.createElement('li');
+          li.className = 'quick-note-item';
+
+          if (editingQuickNoteId === note.id) {
+            const ta = document.createElement('textarea');
+            ta.className = 'task-note-textarea';
+            ta.value = note.text;
+
+            let settled = false;
+            const commit = () => {
+              if (settled) return;
+              settled = true;
+              const trimmed = ta.value.trim();
+              editingQuickNoteId = null;
+              if (trimmed && trimmed !== note.text) {
+                note.text = trimmed;
+                note.updatedAt = Date.now();
+                saveQuickNotes(true);
               }
-              renderTasks();
+              renderQuickNotes();
             };
 
-            const cancelEdit = () => {
-              if (editSettled) return;
-              editSettled = true;
-              editingTaskId = null;
-              renderTasks();
+            const cancel = () => {
+              if (settled) return;
+              settled = true;
+              editingQuickNoteId = null;
+              renderQuickNotes();
             };
 
-            editInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') {
+            ta.addEventListener('keydown', (e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault();
-                commitEdit();
+                commit();
               } else if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
-                cancelEdit();
+                cancel();
               }
             });
 
-            editInput.addEventListener('blur', () => {
-              commitEdit();
-            });
+            ta.addEventListener('blur', () => commit());
 
-            // Save button (check icon)
+            const row = document.createElement('div');
+            row.className = 'quick-note-meta';
+            row.innerHTML = '<span>Ctrl+Enter to save · Esc to cancel</span>';
+
+            const btnWrap = document.createElement('div');
+            btnWrap.style.display = 'flex';
+            btnWrap.style.gap = '4px';
+
             const saveBtn = document.createElement('button');
             saveBtn.type = 'button';
-            saveBtn.className = 'task-action-btn';
-            saveBtn.style.color = 'var(--accent)';
-            saveBtn.title = 'Save changes';
-            saveBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            saveBtn.className = 'btn btn-sm btn-primary';
+            saveBtn.textContent = 'Save';
             saveBtn.addEventListener('mousedown', (e) => {
               e.preventDefault();
-              commitEdit();
+              commit();
             });
 
-            // Cancel button (× icon)
             const cancelBtn = document.createElement('button');
             cancelBtn.type = 'button';
-            cancelBtn.className = 'task-action-btn';
-            cancelBtn.title = 'Cancel editing';
-            cancelBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+            cancelBtn.className = 'btn btn-sm btn-outline';
+            cancelBtn.textContent = 'Cancel';
             cancelBtn.addEventListener('mousedown', (e) => {
               e.preventDefault();
-              cancelEdit();
+              cancel();
             });
 
-            actions.append(saveBtn, cancelBtn);
-            li.append(cb, editInput, actions);
+            btnWrap.append(saveBtn, cancelBtn);
+            row.appendChild(btnWrap);
+            li.append(ta, row);
             listEl.appendChild(li);
 
             setTimeout(() => {
-              editInput.focus();
-              editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+              ta.focus();
+              ta.setSelectionRange(ta.value.length, ta.value.length);
             }, 0);
             return;
           }
 
-          const textSpan = document.createElement('span');
-          textSpan.className = 'task-text';
-          textSpan.textContent = task.text;
-          textSpan.title = 'Double-click to edit';
-          textSpan.addEventListener('dblclick', () => {
-            editingTaskId = task.id;
-            renderTasks();
+          const textDiv = document.createElement('div');
+          textDiv.className = 'quick-note-text';
+          textDiv.title = 'Double-click to edit';
+          renderTextWithHashtags(textDiv, note.text, (tag) => toggleTagFilter(tag));
+          textDiv.addEventListener('dblclick', () => {
+            editingQuickNoteId = note.id;
+            renderQuickNotes();
           });
 
-          // Star (Top 3 Focus)
-          const starBtn = document.createElement('button');
-          starBtn.type = 'button';
-          starBtn.className = 'task-action-btn' + (task.starred ? ' starred' : '');
-          starBtn.title = task.starred ? 'Remove from Top Focus' : 'Mark as Top Focus (max 3)';
-          starBtn.innerHTML = task.starred
-            ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
-            : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
-          starBtn.addEventListener('click', () => {
-            const activeStarred = tasks.filter(t => t.starred && !t.done).length;
-            if (!task.starred && activeStarred >= 3) {
-              showToast('Top Focus is limited to 3 tasks.');
-              return;
-            }
-            task.starred = !task.starred;
-            task.updatedAt = Date.now();
-            saveTodos(true);
-            renderTasks();
-          });
-          actions.appendChild(starBtn);
+          const meta = document.createElement('div');
+          meta.className = 'quick-note-meta';
 
-          // Edit button (pencil icon)
+          const stamp = document.createElement('span');
+          stamp.textContent = formatNoteTimestamp(note.createdAt);
+
+          const actions = document.createElement('div');
+          actions.className = 'task-actions';
+
+          // Edit
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
           editBtn.className = 'task-action-btn';
-          editBtn.title = 'Edit task';
-          editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+          editBtn.title = 'Edit note';
+          editBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
           editBtn.addEventListener('click', () => {
-            editingTaskId = task.id;
-            renderTasks();
+            editingQuickNoteId = note.id;
+            renderQuickNotes();
           });
           actions.appendChild(editBtn);
 
-          // Reflect button (Full Mode only — distinct journal/book icon)
+          // Move/Reflect in Journal (Full Mode Only)
           if (!isOfficeMode()) {
             const reflectBtn = document.createElement('button');
             reflectBtn.type = 'button';
             reflectBtn.className = 'task-action-btn';
-            reflectBtn.title = 'Reflect in journal';
-            reflectBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>';
+            reflectBtn.title = 'Append to local journal';
+            reflectBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>';
             reflectBtn.addEventListener('click', () => {
-              appendReflectionToJournal(task.text);
+              appendReflectionToJournal(note.text);
+              showToast('Appended note to local journal.');
             });
             actions.appendChild(reflectBtn);
           }
 
-          // Delete button (tombstone)
+          // Delete (tombstone)
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'task-action-btn';
-          delBtn.title = 'Delete task';
-          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          delBtn.title = 'Delete note';
+          delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
           delBtn.addEventListener('click', () => {
-            task.deleted = true;
-            task.updatedAt = Date.now();
-            saveTodos(true);
-            renderTasks();
+            note.deleted = true;
+            note.updatedAt = Date.now();
+            saveQuickNotes(true);
+            renderQuickNotes();
           });
           actions.appendChild(delBtn);
 
-          li.append(cb, textSpan, actions);
+          meta.append(stamp, actions);
+          li.append(textDiv, meta);
           listEl.appendChild(li);
         });
-
-        renderCarryOver();
       }
 
       /* ----------------------------------------------------------------------
@@ -1776,13 +2768,13 @@
         flashJournalSaved();
       }
 
-      function appendReflectionToJournal(taskText) {
+      function appendReflectionToJournal(text) {
         if (isOfficeMode()) return;
         const editor = $('journal-body');
         if (!editor) return;
         const cur = editor.value;
         const prefix = cur.length > 0 ? (cur.endsWith('\n\n') ? '' : cur.endsWith('\n') ? '\n' : '\n\n') : '';
-        editor.value = cur + prefix + `— Reflecting on: ${taskText}\n`;
+        editor.value = cur + prefix + `— Reflecting on: ${text}\n`;
         autoExpandJournal();
         handleJournalChange();
         editor.focus();
@@ -1790,7 +2782,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         GitHub Split-Sync Engine (Tasks Only — Strict Isolation)
+         GitHub Split-Sync Engine (Tasks & Quick Notes Only — Strict Isolation)
          ---------------------------------------------------------------------- */
       function isGitHubConfigured() {
         const g = settings.github;
@@ -1862,6 +2854,22 @@
         return merged;
       }
 
+      function mergeQuickNotes(localList, remoteList) {
+        const byId = new Map();
+        (Array.isArray(remoteList) ? remoteList : []).forEach(raw => {
+          const n = normalizeQuickNote(raw);
+          byId.set(n.id, n);
+        });
+        (Array.isArray(localList) ? localList : []).forEach(raw => {
+          const n = normalizeQuickNote(raw);
+          const prev = byId.get(n.id);
+          if (!prev || n.updatedAt >= prev.updatedAt) {
+            byId.set(n.id, n);
+          }
+        });
+        return Array.from(byId.values());
+      }
+
       function formatGitHubError(status, message) {
         if (status === 401) return '401 Unauthorized — check your Fine-Grained PAT.';
         if (status === 403) return '403 Forbidden — ensure token has Contents: Read & Write permission.';
@@ -1877,7 +2885,7 @@
         }
         if (syncInFlight) return;
         syncInFlight = true;
-        setSyncUI('syncing', 'Syncing...', 'Syncing tasks with GitHub...');
+        setSyncUI('syncing', 'Syncing...', 'Syncing tasks & quick notes with GitHub...');
 
         const owner = encodeURIComponent(settings.github.owner.trim());
         const repo = encodeURIComponent(settings.github.repo.trim());
@@ -1907,6 +2915,7 @@
 
             let remoteExists = false;
             let remoteTodos = {};
+            let remoteQuickNotes = [];
             remoteSha = null;
 
             if (getRes.status === 404) {
@@ -1921,33 +2930,45 @@
               try {
                 const decoded = base64ToUtf8(data.content || '');
                 const parsed = JSON.parse(decoded);
-                remoteTodos = parsed.todos || parsed || {};
+                remoteTodos = parsed.todos || (parsed.app ? {} : parsed) || {};
+                remoteQuickNotes = Array.isArray(parsed.quickNotes) ? parsed.quickNotes : [];
               } catch (e) {
                 remoteTodos = {};
+                remoteQuickNotes = [];
               }
             }
 
-            // 2. Merge local & remote tasks
-            const merged = mergeTodosMaps(todosMap, remoteTodos);
-            const localChanged = JSON.stringify(merged) !== JSON.stringify(todosMap);
-            const remoteChanged = !remoteExists || JSON.stringify(merged) !== JSON.stringify(remoteTodos);
+            // 2. Merge local & remote tasks and quick notes
+            const mergedTodos = mergeTodosMaps(todosMap, remoteTodos);
+            const mergedNotes = mergeQuickNotes(quickNotes, remoteQuickNotes);
 
-            todosMap = merged;
+            const todosLocalChanged = JSON.stringify(mergedTodos) !== JSON.stringify(todosMap);
+            const notesLocalChanged = JSON.stringify(mergedNotes) !== JSON.stringify(quickNotes);
+            const remoteChanged = !remoteExists
+              || JSON.stringify(mergedTodos) !== JSON.stringify(remoteTodos)
+              || JSON.stringify(mergedNotes) !== JSON.stringify(remoteQuickNotes);
+
+            todosMap = mergedTodos;
+            quickNotes = mergedNotes;
             saveTodos(false);
-            if (localChanged) renderTasks();
+            saveQuickNotes(false);
 
-            // 3. Push merged tasks ONLY if needed
+            if (todosLocalChanged) renderTasks();
+            if (notesLocalChanged) renderQuickNotes();
+
+            // 3. Push merged tasks & quick notes ONLY if needed (NEVER journal)
             if (pushChanges && remoteChanged) {
               const payload = {
                 app: 'Margin',
                 type: 'tasks-only',
-                version: 1,
+                version: 2,
                 updatedAt: new Date().toISOString(),
-                todos: todosMap
+                todos: todosMap,
+                quickNotes: quickNotes
               };
 
               const putBody = {
-                message: `Margin tasks sync (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
+                message: `Margin sync (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
                 content: utf8ToBase64(JSON.stringify(payload, null, 2)),
                 branch
               };
@@ -1975,7 +2996,7 @@
 
           const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
           setSyncUI('synced', 'Synced', `Synced at ${timeStr}`);
-          if (showSuccessToast) showToast('Tasks synced with GitHub.');
+          if (showSuccessToast) showToast('Tasks & Quick Notes synced with GitHub.');
         } catch (err) {
           const msg = err && err.message ? err.message : 'Network error during sync.';
           setSyncUI('error', 'Sync Error', msg);
@@ -2010,6 +3031,89 @@
         }
 
         updatePinUI();
+        updateBackupStatusUI();
+      }
+
+      function getEarliestNonEmptyJournalDate() {
+        const keys = Object.keys(journalMap).sort();
+        for (const k of keys) {
+          const e = journalMap[k];
+          if (!e) continue;
+          const hasContent = Boolean(
+            (e.body && e.body.trim()) ||
+            (e.morning && e.morning.trim()) ||
+            (e.evening && e.evening.trim()) ||
+            (e.mood && e.mood.trim())
+          );
+          if (hasContent) return k;
+        }
+        return null;
+      }
+
+      function updateBackupStatusUI() {
+        const statusEl = $('backup-last-status');
+        if (!statusEl) return;
+        const lastBackup = Number(storageGet(KEY_LAST_BACKUP, 0)) || 0;
+        if (!lastBackup) {
+          statusEl.textContent = 'Last JSON backup: Never';
+          return;
+        }
+        const daysAgo = Math.floor((Date.now() - lastBackup) / DAY_MS);
+        if (daysAgo <= 0) {
+          statusEl.textContent = 'Last JSON backup: Today';
+        } else if (daysAgo === 1) {
+          statusEl.textContent = 'Last JSON backup: 1 day ago';
+        } else {
+          statusEl.textContent = `Last JSON backup: ${daysAgo} days ago`;
+        }
+      }
+
+      function updateBackupBanner() {
+        const banner = $('backup-banner');
+        const textEl = $('backup-banner-text');
+        if (!banner) return;
+
+        if (isOfficeMode()) {
+          banner.classList.add('is-hidden');
+          return;
+        }
+
+        const earliestKey = getEarliestNonEmptyJournalDate();
+        if (!earliestKey) {
+          banner.classList.add('is-hidden');
+          return;
+        }
+
+        const now = Date.now();
+        const snoozeUntil = Number(storageGet(KEY_BACKUP_SNOOZE, 0)) || 0;
+        if (now < snoozeUntil) {
+          banner.classList.add('is-hidden');
+          return;
+        }
+
+        const lastBackup = Number(storageGet(KEY_LAST_BACKUP, 0)) || 0;
+        let shouldShow = false;
+
+        if (lastBackup > 0) {
+          if (now - lastBackup >= WEEK_MS) {
+            shouldShow = true;
+            if (textEl) textEl.textContent = 'It’s been over a week since your last journal backup.';
+          }
+        } else {
+          const earliestMs = parseDateKey(earliestKey).getTime();
+          if (now - earliestMs >= WEEK_MS) {
+            shouldShow = true;
+            if (textEl) textEl.textContent = 'You haven’t backed up your journal yet—export a quick local copy.';
+          }
+        }
+
+        banner.classList.toggle('is-hidden', !shouldShow);
+      }
+
+      function snoozeBackupBanner() {
+        storageSet(KEY_BACKUP_SNOOZE, Date.now() + DAY_MS);
+        updateBackupBanner();
+        showToast('Reminder snoozed for 24 hours.');
       }
 
       function updatePinUI() {
@@ -2063,13 +3167,17 @@
       function exportAllJson() {
         const payload = {
           app: 'Margin',
-          version: '1.2.2',
+          version: '1.3.0',
           exportedAt: new Date().toISOString(),
           todos: todosMap,
+          quickNotes: quickNotes,
           journal: isOfficeMode() ? {} : journalMap
         };
         downloadFile(`margin-backup-${getTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
-        showToast('Exported backup (.json).');
+        storageSet(KEY_LAST_BACKUP, Date.now());
+        updateBackupBanner();
+        updateBackupStatusUI();
+        showToast('Backup saved');
       }
 
       function exportJournalMarkdown() {
@@ -2103,11 +3211,16 @@
               todosMap = mergeTodosMaps(todosMap, parsed.todos);
               saveTodos(true);
             }
+            if (Array.isArray(parsed.quickNotes)) {
+              quickNotes = mergeQuickNotes(quickNotes, parsed.quickNotes);
+              saveQuickNotes(true);
+            }
             if (!isOfficeMode() && parsed.journal && typeof parsed.journal === 'object') {
               journalMap = Object.assign({}, journalMap, parsed.journal);
               saveJournal();
             }
             navigateToDate(currentDateKey);
+            renderQuickNotes();
             showToast('Backup restored.');
           } catch (err) {
             showToast('Invalid backup file.');
@@ -2140,6 +3253,7 @@
       function navigateToDate(key) {
         currentDateKey = key;
         editingTaskId = null;
+        expandedNoteTaskId = null;
         renderDateHeader();
         renderTasks();
         renderJournal();
@@ -2160,12 +3274,17 @@
         on('btn-veil', 'click', openVeil);
         on('btn-unveil', 'click', closeVeil);
 
-        // Escape Key
+        // Escape Key (Guarded when typing in any input/textarea)
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
           if (editingTaskId !== null) {
             editingTaskId = null;
             renderTasks();
+            return;
+          }
+          if (editingQuickNoteId !== null) {
+            editingQuickNoteId = null;
+            renderQuickNotes();
             return;
           }
           const active = document.activeElement;
@@ -2192,7 +3311,12 @@
         on('btn-next-day', 'click', () => navigateToDate(shiftDateKey(currentDateKey, 1)));
         on('btn-today', 'click', () => navigateToDate(getTodayKey()));
 
-        // Tasks
+        // Task Input & Quick Tag Helper
+        on('task-input', 'focus', () => renderQuickTagHelper(true));
+        on('task-input', 'blur', () => {
+          setTimeout(() => renderQuickTagHelper(false), 120);
+        });
+
         on('task-form', 'submit', (e) => {
           e.preventDefault();
           const input = $('task-input');
@@ -2202,6 +3326,7 @@
           getDayTasks(currentDateKey).push({
             id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
             text,
+            note: '',
             done: false,
             starred: false,
             updatedAt: now,
@@ -2212,6 +3337,55 @@
           renderTasks();
         });
         on('btn-carry-over', 'click', handleCarryOver);
+
+        // Tag View Banner Controls
+        on('toggle-tag-completed', 'change', (e) => {
+          includeCompletedInTag = Boolean(e.target.checked);
+          renderTasks();
+        });
+        on('btn-clear-tag', 'click', () => {
+          activeTagFilter = null;
+          renderTasks();
+        });
+
+        // Status Filter Pills
+        const statusWrap = $('status-pills');
+        if (statusWrap) {
+          statusWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('.status-pill');
+            if (!btn) return;
+            statusFilter = btn.getAttribute('data-status') || 'all';
+            statusWrap.querySelectorAll('.status-pill').forEach(b => {
+              b.classList.toggle('is-active', b === btn);
+            });
+            renderTasks();
+          });
+        }
+
+        // Sort Dropdown
+        on('task-sort-select', 'change', (e) => {
+          sortMode = e.target.value || 'focus';
+          renderTasks();
+        });
+
+        // Quick Notes Controls
+        const toggleQuickNotes = () => {
+          quickNotesOpen = !quickNotesOpen;
+          const body = $('quick-notes-body');
+          const btn = $('btn-toggle-quick-notes');
+          const hdr = $('quick-notes-header');
+          if (body) body.classList.toggle('is-hidden', !quickNotesOpen);
+          if (btn) btn.textContent = quickNotesOpen ? 'Hide' : 'Show';
+          if (hdr) hdr.setAttribute('aria-expanded', String(quickNotesOpen));
+        };
+        on('quick-notes-header', 'click', toggleQuickNotes);
+        on('btn-add-quick-note', 'click', addQuickNote);
+        on('quick-note-input', 'keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            addQuickNote();
+          }
+        });
 
         // Journal
         on('btn-toggle-anchors', 'click', () => {
@@ -2296,11 +3470,17 @@
           }
           applyOfficeMode();
           navigateToDate(currentDateKey);
+          renderQuickNotes();
+          updateBackupBanner();
           showToast(isOfficeMode() ? 'Office Mode enabled.' : 'Full Journal + Tasks Mode enabled.');
         });
         on('btn-copy-office-url', 'click', copyOfficeUrl);
 
-        // PIN Lock
+        // Weekly Backup Banner Actions
+        on('btn-banner-export', 'click', exportAllJson);
+        on('btn-banner-later', 'click', snoozeBackupBanner);
+
+        // Local 4-Digit PIN
         on('btn-save-pin', 'click', () => {
           const val = $('pin-set-input') ? $('pin-set-input').value.trim() : '';
           if (!/^\d{4}$/.test(val)) {
@@ -2345,6 +3525,8 @@
       applyTheme(settings.theme);
       applyOfficeMode();
       navigateToDate(currentDateKey);
+      renderQuickNotes();
+      updateBackupBanner();
       checkPinOnLoad();
 
       if (isGitHubConfigured()) {
