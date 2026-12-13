@@ -1224,6 +1224,311 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* ==========================================================================
+       9. Nodes & Backlinks (Full Mode Only)
+       ========================================================================== */
+    .journal-editor-wrap {
+      position: relative;
+    }
+
+    .node-suggest {
+      position: absolute;
+      z-index: 30;
+      width: 260px;
+      max-height: 260px;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-modal);
+      padding: 4px;
+    }
+
+    .node-suggest-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .node-suggest-item.is-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .node-suggest-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .node-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .node-chips-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 2px;
+    }
+
+    .node-chip {
+      font-size: 12.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--accent-warm-soft);
+      color: var(--accent-warm);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .node-chip:hover {
+      border-color: var(--accent-warm);
+    }
+
+    .node-chip-count {
+      opacity: 0.7;
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nodes-dialog {
+      max-width: 720px;
+    }
+
+    .nodes-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nodes-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nodes-toolbar .input-field:first-child {
+      flex: 1;
+    }
+
+    .nodes-sort {
+      width: auto;
+    }
+
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .node-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 6px;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .node-row:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .node-row-name {
+      font-family: Georgia, "Charter", serif;
+      font-size: 16px;
+    }
+
+    .node-row-aliases {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .node-row-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .node-row.is-create .node-row-name {
+      color: var(--accent);
+    }
+
+    .nodes-empty {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      padding: 18px 4px;
+    }
+
+    .nodes-empty code,
+    .node-hint code {
+      background-color: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.92em;
+    }
+
+    .node-stats {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .node-note {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      font-family: Georgia, "Charter", serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .node-fields {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .node-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .node-section {
+      margin-top: 22px;
+    }
+
+    .node-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .node-section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: -4px 0 10px;
+      line-height: 1.5;
+    }
+
+    .node-day {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .node-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .node-day-date {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .node-day-date:hover {
+      text-decoration: underline;
+    }
+
+    .node-snippet {
+      font-family: Georgia, "Charter", serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .node-snippet-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .node-link {
+      font: inherit;
+      color: var(--accent-warm);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-bottom: 1px dotted currentColor;
+    }
+
+    .node-link.is-self {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom: none;
+      cursor: default;
+    }
+
+    mark.node-unlinked {
+      background-color: var(--accent-warm-soft);
+      color: var(--accent-warm);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .node-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .node-danger-row {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -1258,6 +1563,9 @@
       <div class="header-right">
         <button id="btn-theme" type="button" class="btn btn-outline" title="Switch Theme">
           <span id="theme-label">Paper</span>
+        </button>
+        <button id="btn-nodes" type="button" class="btn btn-outline journal-only" title="Nodes &amp; backlinks">
+          <span>Nodes</span>
         </button>
         <button id="btn-veil" type="button" class="btn btn-outline journal-only" title="Hide workspace (Esc)">
           <span>Veil</span>
@@ -1404,7 +1712,11 @@
         </div>
 
         <!-- Freeform Serif Journal Editor -->
-        <textarea id="journal-body" placeholder="Write freely. Nothing here ever leaves your device..."></textarea>
+        <div class="journal-editor-wrap">
+          <textarea id="journal-body" placeholder="Write freely. Type [[ to link a person, book or idea. Nothing here ever leaves your device..."></textarea>
+          <div id="node-suggest" class="node-suggest is-hidden" role="listbox" aria-label="Link a node"></div>
+        </div>
+        <div id="journal-node-chips" class="node-chips"></div>
 
         <div class="journal-footer">
           <span id="word-count">0 words</span>
@@ -1414,7 +1726,7 @@
     </main>
 
     <footer class="app-footer">
-      Margin v1.3.0 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
+      Margin v1.4.0 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
     </footer>
   </div>
 
@@ -1443,6 +1755,22 @@
   </div>
 
   <!-- ========================================================================
+       NODES & BACKLINKS MODAL (Full Mode Only)
+       ======================================================================== -->
+  <div id="nodes-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nodes-modal-title">
+    <div class="modal-dialog nodes-dialog">
+      <div class="modal-header">
+        <div class="nodes-header-left">
+          <button id="btn-nodes-back" type="button" class="btn btn-outline btn-sm is-hidden">&larr; All nodes</button>
+          <h2 id="nodes-modal-title" class="modal-title">Nodes</h2>
+        </div>
+        <button id="btn-close-nodes" type="button" class="btn btn-outline">Close</button>
+      </div>
+      <div id="nodes-body"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        SETTINGS MODAL (GitHub Split-Sync, Office Mode, PIN, Backup)
        ======================================================================== -->
   <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
@@ -1458,7 +1786,7 @@
       <div id="github-sync-section" class="modal-section">
         <h3 class="section-label">GitHub Split-Sync (Tasks &amp; Quick Notes Only)</h3>
         <div class="status-box">
-          <strong>Strict Isolation:</strong> Only <code>todos.json</code> (tasks, task context notes, and Quick Notes) is synced to your private GitHub repository. Your journal is never read or sent by sync.
+          <strong>Strict Isolation:</strong> Only <code>todos.json</code> (tasks, task context notes, and Quick Notes) is synced to your private GitHub repository. Your journal and its nodes are never read or sent by sync.
         </div>
 
         <div class="form-grid">
@@ -1563,6 +1891,7 @@
       const KEY_SETTINGS = 'margin_app_v1_settings';
       const KEY_LAST_BACKUP = 'margin_app_v1_last_backup';
       const KEY_BACKUP_SNOOZE = 'margin_app_v1_backup_snooze';
+      const KEY_NODES = 'margin_app_v1_nodes'; // node names, aliases & notes — NEVER synced
 
       const DAY_MS = 24 * 60 * 60 * 1000;
       const WEEK_MS = 7 * DAY_MS;
@@ -1884,6 +2213,7 @@
         } else {
           journalMap = {};
         }
+        loadNodes();
       }
 
       function saveTodos(triggerSync) {
@@ -2744,6 +3074,7 @@
         renderMoods(entry.mood || '');
         autoExpandJournal();
         updateWordCount();
+        renderEntryNodeChips();
       }
 
       function flashJournalSaved() {
@@ -2766,6 +3097,7 @@
         saveJournal();
         updateWordCount();
         flashJournalSaved();
+        renderEntryNodeChips();
       }
 
       function appendReflectionToJournal(text) {
@@ -3167,11 +3499,12 @@
       function exportAllJson() {
         const payload = {
           app: 'Margin',
-          version: '1.3.0',
+          version: '1.4.0',
           exportedAt: new Date().toISOString(),
           todos: todosMap,
           quickNotes: quickNotes,
-          journal: isOfficeMode() ? {} : journalMap
+          journal: isOfficeMode() ? {} : journalMap,
+          nodes: isOfficeMode() ? {} : nodesMeta
         };
         downloadFile(`margin-backup-${getTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
         storageSet(KEY_LAST_BACKUP, Date.now());
@@ -3219,6 +3552,13 @@
               journalMap = Object.assign({}, journalMap, parsed.journal);
               saveJournal();
             }
+            if (!isOfficeMode() && parsed.nodes && typeof parsed.nodes === 'object') {
+              const incoming = normalizeNodesMeta(parsed.nodes);
+              Object.keys(incoming).forEach(k => {
+                if (!nodesMeta[k] || incoming[k].updatedAt > nodesMeta[k].updatedAt) nodesMeta[k] = incoming[k];
+              });
+              saveNodes();
+            }
             navigateToDate(currentDateKey);
             renderQuickNotes();
             showToast('Backup restored.');
@@ -3244,6 +3584,844 @@
           showToast('Copied Office Mode URL.');
         } catch (err) {
           showToast('Could not copy URL.');
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Nodes & Backlinks (Full Mode Only — local only, never synced)
+         Links live inside journal text as [[Name]]; backlinks are rebuilt
+         from the text every time, so they can never drift out of step.
+         ---------------------------------------------------------------------- */
+      let nodesMeta = {};   // { key: { name, aliases: [], note, createdAt, updatedAt } }
+      let nodesView = { mode: 'list', key: null, query: '', sort: 'recent' };
+      let suggestState = { open: false, items: [], index: 0, start: -1 };
+      let nodeNoteTimer = null;
+
+      function linkRe() {
+        return /\[\[([^\[\]\n]{1,80})\]\]/g;
+      }
+
+      function nodeKey(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function cleanNodeName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+      }
+
+      function nodeEl(tag, cls, text) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined && text !== null) el.textContent = text;
+        return el;
+      }
+
+      function normalizeNodesMeta(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object') return out;
+        Object.keys(raw).forEach(k => {
+          const n = raw[k] || {};
+          const name = cleanNodeName(n.name || k);
+          const key = nodeKey(name);
+          if (!key) return;
+          out[key] = {
+            name,
+            aliases: Array.isArray(n.aliases) ? n.aliases.map(cleanNodeName).filter(Boolean) : [],
+            note: String(n.note || ''),
+            createdAt: Number(n.createdAt) || Date.now(),
+            updatedAt: Number(n.updatedAt) || Date.now()
+          };
+        });
+        return out;
+      }
+
+      function loadNodes() {
+        nodesMeta = isOfficeMode() ? {} : normalizeNodesMeta(storageGet(KEY_NODES, {}));
+      }
+
+      function saveNodes() {
+        if (isOfficeMode()) return;
+        storageSet(KEY_NODES, nodesMeta);
+      }
+
+      function ensureNodeMeta(key, name) {
+        if (!nodesMeta[key]) {
+          const now = Date.now();
+          nodesMeta[key] = { name: cleanNodeName(name), aliases: [], note: '', createdAt: now, updatedAt: now };
+        }
+        return nodesMeta[key];
+      }
+
+      function buildAliasMap() {
+        const map = new Map();
+        Object.keys(nodesMeta).forEach(k => map.set(k, k));
+        Object.keys(nodesMeta).forEach(k => {
+          (nodesMeta[k].aliases || []).forEach(a => {
+            const ak = nodeKey(a);
+            if (ak && !map.has(ak)) map.set(ak, k);
+          });
+        });
+        return map;
+      }
+
+      function resolveNodeKey(rawName, aliasMap) {
+        const k = nodeKey(rawName);
+        return aliasMap.get(k) || k;
+      }
+
+      function entryParagraphs(e) {
+        const paras = [];
+        if (e.morning && e.morning.trim()) paras.push({ label: 'Morning intention', text: e.morning });
+        if (e.evening && e.evening.trim()) paras.push({ label: 'Evening takeaway', text: e.evening });
+        String(e.body || '').split('\n').forEach(line => {
+          if (line.trim()) paras.push({ label: '', text: line });
+        });
+        return paras;
+      }
+
+      function buildNodeIndex() {
+        const aliasMap = buildAliasMap();
+        const index = new Map();
+        const ensure = (key, displayName) => {
+          if (!index.has(key)) {
+            const meta = nodesMeta[key];
+            index.set(key, {
+              key,
+              name: meta ? meta.name : cleanNodeName(displayName),
+              days: new Map(),
+              mentions: 0,
+              dayCount: 0,
+              first: null,
+              last: null
+            });
+          }
+          return index.get(key);
+        };
+        Object.keys(nodesMeta).forEach(k => ensure(k, nodesMeta[k].name));
+        Object.keys(journalMap).sort().forEach(dateKey => {
+          const e = journalMap[dateKey];
+          if (!e) return;
+          entryParagraphs(e).forEach(p => {
+            const re = linkRe();
+            const seenHere = new Set();
+            let m;
+            while ((m = re.exec(p.text)) !== null) {
+              if (!m[1].trim()) continue;
+              const key = resolveNodeKey(m[1], aliasMap);
+              const node = ensure(key, m[1]);
+              node.mentions++;
+              if (seenHere.has(key)) continue;
+              seenHere.add(key);
+              if (!node.days.has(dateKey)) node.days.set(dateKey, []);
+              node.days.get(dateKey).push(p);
+            }
+          });
+        });
+        index.forEach(n => {
+          const keys = Array.from(n.days.keys()).sort();
+          n.dayCount = keys.length;
+          n.first = keys[0] || null;
+          n.last = keys[keys.length - 1] || null;
+        });
+        return { index, aliasMap };
+      }
+
+      function coOccurrences(node, index) {
+        const out = [];
+        index.forEach(other => {
+          if (other.key === node.key) return;
+          let c = 0;
+          node.days.forEach((_, d) => { if (other.days.has(d)) c++; });
+          if (c) out.push({ node: other, count: c });
+        });
+        out.sort((a, b) => b.count - a.count || (b.node.last || '').localeCompare(a.node.last || ''));
+        return out.slice(0, 12);
+      }
+
+      /* ---- Unlinked mentions ---- */
+      function escapeRe(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function nodeTerms(node) {
+        const meta = nodesMeta[node.key];
+        const list = [node.name].concat(meta ? meta.aliases : []);
+        const uniq = [];
+        list.forEach(t => {
+          t = cleanNodeName(t);
+          if (t.length >= 3 && !uniq.some(u => u.toLowerCase() === t.toLowerCase())) uniq.push(t);
+        });
+        return uniq.sort((a, b) => b.length - a.length);
+      }
+
+      function unlinkedRegex(node) {
+        const terms = nodeTerms(node);
+        if (!terms.length) return null;
+        const B = '[^\\p{L}\\p{M}\\p{N}_]';
+        return new RegExp(`(^|${B})(${terms.map(escapeRe).join('|')})(?=$|${B})`, 'giu');
+      }
+
+      function findUnlinkedRanges(text, re) {
+        const masked = String(text).replace(linkRe(), s => ' '.repeat(s.length));
+        const ranges = [];
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(masked)) !== null) {
+          const start = m.index + m[1].length;
+          ranges.push([start, start + m[2].length]);
+          if (m[0].length === 0) re.lastIndex++;
+        }
+        return ranges;
+      }
+
+      function findUnlinked(node) {
+        const re = unlinkedRegex(node);
+        const out = [];
+        if (!re) return out;
+        Object.keys(journalMap).sort().reverse().forEach(dateKey => {
+          const e = journalMap[dateKey];
+          if (!e) return;
+          const hits = [];
+          entryParagraphs(e).forEach(p => {
+            const ranges = findUnlinkedRanges(p.text, re);
+            if (ranges.length) hits.push({ p, ranges });
+          });
+          if (hits.length) out.push({ dateKey, hits });
+        });
+        return out;
+      }
+
+      function linkMentionsInText(text, re) {
+        const ranges = findUnlinkedRanges(text, re);
+        if (!ranges.length) return text;
+        let out = '';
+        let last = 0;
+        ranges.forEach(([s, e]) => {
+          out += text.slice(last, s) + '[[' + text.slice(s, e) + ']]';
+          last = e;
+        });
+        return out + text.slice(last);
+      }
+
+      function linkUnlinkedForNode(node, onlyDateKey) {
+        const re = unlinkedRegex(node);
+        if (!re) return 0;
+        let changedDays = 0;
+        Object.keys(journalMap).forEach(dateKey => {
+          if (onlyDateKey && dateKey !== onlyDateKey) return;
+          const e = journalMap[dateKey];
+          if (!e) return;
+          let changed = false;
+          ['morning', 'evening', 'body'].forEach(f => {
+            const before = String(e[f] || '');
+            const after = linkMentionsInText(before, re);
+            if (after !== before) {
+              e[f] = after;
+              changed = true;
+            }
+          });
+          if (changed) {
+            e.updatedAt = Date.now();
+            changedDays++;
+          }
+        });
+        if (changedDays) {
+          saveJournal();
+          renderJournal();
+        }
+        return changedDays;
+      }
+
+      /* ---- Rename (rewrites [[Old]] links across the journal) ---- */
+      function renameNode(node, rawNewName) {
+        const newName = cleanNodeName(rawNewName);
+        const newKey = nodeKey(newName);
+        if (!newKey || newName === node.name) return node.key;
+        if (newKey !== node.key && nodesMeta[newKey]) {
+          showToast(`"${nodesMeta[newKey].name}" already exists as a node.`);
+          return node.key;
+        }
+        let changedDays = 0;
+        Object.keys(journalMap).forEach(dateKey => {
+          const e = journalMap[dateKey];
+          if (!e) return;
+          let changed = false;
+          ['morning', 'evening', 'body'].forEach(f => {
+            const before = String(e[f] || '');
+            const after = before.replace(linkRe(), (whole, inner) => (nodeKey(inner) === node.key ? `[[${newName}]]` : whole));
+            if (after !== before) {
+              e[f] = after;
+              changed = true;
+            }
+          });
+          if (changed) {
+            e.updatedAt = Date.now();
+            changedDays++;
+          }
+        });
+        const oldMeta = nodesMeta[node.key];
+        delete nodesMeta[node.key];
+        const now = Date.now();
+        nodesMeta[newKey] = {
+          name: newName,
+          aliases: oldMeta ? oldMeta.aliases : [],
+          note: oldMeta ? oldMeta.note : '',
+          createdAt: oldMeta ? oldMeta.createdAt : now,
+          updatedAt: now
+        };
+        saveNodes();
+        if (changedDays) {
+          saveJournal();
+          renderJournal();
+        }
+        showToast(changedDays ? `Renamed. Updated links on ${changedDays} ${changedDays === 1 ? 'day' : 'days'}.` : 'Renamed.');
+        return newKey;
+      }
+
+      /* ---- Rendering helpers ---- */
+      function formatLongDate(key) {
+        return parseDateKey(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatMediumDate(key) {
+        return parseDateKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function renderSnippet(container, text, aliasMap, highlightRanges, selfKey) {
+        container.textContent = '';
+        const segs = [];
+        const re = linkRe();
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          segs.push({ s: m.index, e: m.index + m[0].length, type: 'link', name: m[1] });
+        }
+        (highlightRanges || []).forEach(([s, e]) => segs.push({ s, e, type: 'mark' }));
+        segs.sort((a, b) => a.s - b.s);
+        let last = 0;
+        segs.forEach(seg => {
+          if (seg.s < last) return;
+          if (seg.s > last) container.appendChild(document.createTextNode(text.slice(last, seg.s)));
+          if (seg.type === 'link') {
+            const key = resolveNodeKey(seg.name, aliasMap);
+            const btn = nodeEl('button', 'node-link' + (key === selfKey ? ' is-self' : ''), seg.name.trim());
+            btn.type = 'button';
+            if (key !== selfKey) {
+              btn.title = 'Open node';
+              btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                openNode(key);
+              });
+            }
+            container.appendChild(btn);
+          } else {
+            container.appendChild(nodeEl('mark', 'node-unlinked', text.slice(seg.s, seg.e)));
+          }
+          last = seg.e;
+        });
+        if (last < text.length) container.appendChild(document.createTextNode(text.slice(last)));
+      }
+
+      function snippetBlock(p, aliasMap, ranges, selfKey) {
+        const para = nodeEl('p', 'node-snippet');
+        const body = nodeEl('span');
+        renderSnippet(body, p.text, aliasMap, ranges, selfKey);
+        if (p.label) para.appendChild(nodeEl('span', 'node-snippet-label', p.label));
+        para.appendChild(body);
+        return para;
+      }
+
+      function jumpToDay(dateKey) {
+        closeNodesModal();
+        navigateToDate(dateKey);
+        const panel = $('journal-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* ---- Nodes modal ---- */
+      function openNodesModal() {
+        if (isOfficeMode()) return;
+        nodesView = { mode: 'list', key: null, query: '', sort: nodesView.sort || 'recent' };
+        renderNodesModal();
+        $('nodes-modal').classList.add('is-open');
+        setTimeout(() => { if ($('nodes-search')) $('nodes-search').focus(); }, 30);
+      }
+
+      function openNode(key) {
+        if (isOfficeMode()) return;
+        nodesView.mode = 'node';
+        nodesView.key = key;
+        renderNodesModal();
+        const modal = $('nodes-modal');
+        if (modal) {
+          modal.classList.add('is-open');
+          const dlg = modal.querySelector('.modal-dialog');
+          if (dlg) dlg.scrollTop = 0;
+        }
+      }
+
+      function closeNodesModal() {
+        const modal = $('nodes-modal');
+        if (modal) modal.classList.remove('is-open');
+        renderEntryNodeChips();
+      }
+
+      function isNodesModalOpen() {
+        const modal = $('nodes-modal');
+        return Boolean(modal && modal.classList.contains('is-open'));
+      }
+
+      function renderNodesModal() {
+        const built = buildNodeIndex();
+        if (nodesView.mode === 'node' && built.index.has(nodesView.key)) {
+          renderNodeDetail(built, nodesView.key);
+        } else {
+          nodesView.mode = 'list';
+          renderNodesList(built);
+        }
+      }
+
+      function createNodeFromName(name) {
+        const clean = cleanNodeName(name);
+        const key = nodeKey(clean);
+        if (!key) return;
+        const aliasMap = buildAliasMap();
+        const existing = aliasMap.get(key);
+        if (existing) return openNode(existing);
+        ensureNodeMeta(key, clean);
+        saveNodes();
+        openNode(key);
+      }
+
+      function renderNodesList(built) {
+        $('nodes-modal-title').textContent = 'Nodes';
+        $('btn-nodes-back').classList.add('is-hidden');
+        const body = $('nodes-body');
+        body.textContent = '';
+
+        const bar = nodeEl('div', 'nodes-toolbar');
+        const search = nodeEl('input', 'input-field');
+        search.id = 'nodes-search';
+        search.type = 'search';
+        search.placeholder = 'Find or create a node…';
+        search.value = nodesView.query;
+        search.autocomplete = 'off';
+        const sort = nodeEl('select', 'input-field nodes-sort');
+        [['recent', 'Recent'], ['most', 'Most days'], ['az', 'A–Z']].forEach(([v, label]) => {
+          const o = nodeEl('option', '', label);
+          o.value = v;
+          sort.appendChild(o);
+        });
+        sort.value = nodesView.sort;
+        bar.appendChild(search);
+        bar.appendChild(sort);
+        body.appendChild(bar);
+
+        const list = nodeEl('div', 'node-list');
+        body.appendChild(list);
+
+        const all = Array.from(built.index.values());
+
+        const draw = () => {
+          list.textContent = '';
+          const q = nodesView.query.trim().toLowerCase();
+          let items = all.filter(n => {
+            if (!q) return true;
+            if (n.name.toLowerCase().includes(q)) return true;
+            const meta = nodesMeta[n.key];
+            return Boolean(meta && meta.aliases.some(a => a.toLowerCase().includes(q)));
+          });
+          if (nodesView.sort === 'az') {
+            items.sort((a, b) => a.name.localeCompare(b.name));
+          } else if (nodesView.sort === 'most') {
+            items.sort((a, b) => b.dayCount - a.dayCount || (b.last || '').localeCompare(a.last || ''));
+          } else {
+            items.sort((a, b) => (b.last || '').localeCompare(a.last || '') || b.dayCount - a.dayCount);
+          }
+
+          if (q && !built.aliasMap.has(nodeKey(q))) {
+            const row = nodeEl('button', 'node-row is-create');
+            row.type = 'button';
+            row.appendChild(nodeEl('span', 'node-row-name', `+ Create “${cleanNodeName(nodesView.query)}”`));
+            row.appendChild(nodeEl('span', 'node-row-meta', 'Enter'));
+            row.addEventListener('click', () => createNodeFromName(nodesView.query));
+            list.appendChild(row);
+          }
+
+          if (!all.length && !q) {
+            const empty = nodeEl('div', 'nodes-empty');
+            empty.innerHTML = 'No nodes yet. While journaling, type <code>[[</code> and a name, like <code>[[Dad]]</code> or <code>[[Premchand]]</code>. The node appears here the first time you mention it.';
+            list.appendChild(empty);
+            return;
+          }
+
+          items.forEach(n => {
+            const row = nodeEl('button', 'node-row');
+            row.type = 'button';
+            const left = nodeEl('span');
+            left.appendChild(nodeEl('span', 'node-row-name', n.name));
+            const meta = nodesMeta[n.key];
+            if (meta && meta.aliases.length) left.appendChild(nodeEl('span', 'node-row-aliases', `aka ${meta.aliases.join(', ')}`));
+            row.appendChild(left);
+            const info = n.dayCount
+              ? `${n.dayCount} ${n.dayCount === 1 ? 'day' : 'days'} · last ${formatMediumDate(n.last)}`
+              : 'no mentions yet';
+            row.appendChild(nodeEl('span', 'node-row-meta', info));
+            row.addEventListener('click', () => openNode(n.key));
+            list.appendChild(row);
+          });
+        };
+
+        search.addEventListener('input', () => {
+          nodesView.query = search.value;
+          draw();
+        });
+        search.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const q = nodesView.query.trim();
+          if (!q) return;
+          const hit = built.aliasMap.get(nodeKey(q));
+          if (hit) openNode(hit);
+          else createNodeFromName(q);
+        });
+        sort.addEventListener('change', () => {
+          nodesView.sort = sort.value;
+          draw();
+        });
+        draw();
+      }
+
+      function renderNodeDetail(built, key) {
+        const node = built.index.get(key);
+        const aliasMap = built.aliasMap;
+        $('nodes-modal-title').textContent = node.name;
+        $('btn-nodes-back').classList.remove('is-hidden');
+        const body = $('nodes-body');
+        body.textContent = '';
+
+        // Stats
+        let stats;
+        if (node.dayCount) {
+          stats = `Mentioned on ${node.dayCount} ${node.dayCount === 1 ? 'day' : 'days'}`;
+          stats += node.first === node.last
+            ? ` · ${formatMediumDate(node.first)}`
+            : ` · first ${formatMediumDate(node.first)} · last ${formatMediumDate(node.last)}`;
+        } else {
+          stats = 'Not mentioned in your journal yet. Type [[' + node.name + ']] on any day to link it.';
+        }
+        body.appendChild(nodeEl('p', 'node-stats', stats));
+
+        // Note
+        const note = nodeEl('textarea', 'input-field node-note');
+        note.placeholder = 'A line or two about who or what this is…';
+        note.value = nodesMeta[key] ? nodesMeta[key].note : '';
+        note.addEventListener('input', () => {
+          clearTimeout(nodeNoteTimer);
+          nodeNoteTimer = setTimeout(() => {
+            const meta = ensureNodeMeta(key, node.name);
+            meta.note = note.value;
+            meta.updatedAt = Date.now();
+            saveNodes();
+          }, 300);
+        });
+        body.appendChild(note);
+
+        // Name & aliases
+        const fields = nodeEl('div', 'node-fields');
+        const nameGroup = nodeEl('label', 'field-group');
+        nameGroup.appendChild(nodeEl('span', 'field-label', 'Name'));
+        const nameInput = nodeEl('input', 'input-field');
+        nameInput.value = node.name;
+        nameInput.addEventListener('change', () => {
+          const newKey = renameNode(node, nameInput.value);
+          nodesView.key = newKey;
+          renderNodesModal();
+        });
+        nameGroup.appendChild(nameInput);
+        const aliasGroup = nodeEl('label', 'field-group');
+        aliasGroup.appendChild(nodeEl('span', 'field-label', 'Also called (comma-separated)'));
+        const aliasInput = nodeEl('input', 'input-field');
+        aliasInput.placeholder = 'e.g. Papa, Father';
+        aliasInput.value = nodesMeta[key] ? nodesMeta[key].aliases.join(', ') : '';
+        aliasInput.addEventListener('change', () => {
+          const taken = [];
+          const aliases = [];
+          aliasInput.value.split(',').map(cleanNodeName).filter(Boolean).forEach(a => {
+            const ak = nodeKey(a);
+            if (ak === key || aliases.some(x => nodeKey(x) === ak)) return;
+            if (nodesMeta[ak]) { taken.push(a); return; }
+            aliases.push(a);
+          });
+          const meta = ensureNodeMeta(key, node.name);
+          meta.aliases = aliases;
+          meta.updatedAt = Date.now();
+          saveNodes();
+          if (taken.length) showToast(`Skipped ${taken.join(', ')}: already a node of its own.`);
+          renderNodesModal();
+        });
+        aliasGroup.appendChild(aliasInput);
+        fields.appendChild(nameGroup);
+        fields.appendChild(aliasGroup);
+        body.appendChild(fields);
+
+        // Often appears with
+        const co = coOccurrences(node, built.index);
+        if (co.length) {
+          const sec = nodeEl('div', 'node-section');
+          sec.appendChild(nodeEl('h3', 'section-label', 'Often appears with'));
+          const chips = nodeEl('div', 'node-chips');
+          co.forEach(({ node: other, count }) => {
+            const chip = nodeEl('button', 'node-chip', other.name);
+            chip.type = 'button';
+            chip.title = `On the same day ${count} ${count === 1 ? 'time' : 'times'}`;
+            chip.appendChild(nodeEl('span', 'node-chip-count', String(count)));
+            chip.addEventListener('click', () => openNode(other.key));
+            chips.appendChild(chip);
+          });
+          sec.appendChild(chips);
+          body.appendChild(sec);
+        }
+
+        // Linked mentions (backlinks)
+        const linkedSec = nodeEl('div', 'node-section');
+        linkedSec.appendChild(nodeEl('h3', 'section-label', `Mentions · ${node.dayCount} ${node.dayCount === 1 ? 'day' : 'days'}`));
+        if (!node.dayCount) {
+          const hint = nodeEl('div', 'node-hint');
+          hint.innerHTML = 'Days where you write <code>[[' + node.name.replace(/[<>&]/g, '') + ']]</code> will collect here.';
+          linkedSec.appendChild(hint);
+        }
+        Array.from(node.days.keys()).sort().reverse().forEach(dateKey => {
+          const day = nodeEl('div', 'node-day');
+          const head = nodeEl('div', 'node-day-head');
+          const dateBtn = nodeEl('button', 'node-day-date', formatLongDate(dateKey));
+          dateBtn.type = 'button';
+          dateBtn.title = 'Open this day';
+          dateBtn.addEventListener('click', () => jumpToDay(dateKey));
+          head.appendChild(dateBtn);
+          const mood = journalMap[dateKey] && journalMap[dateKey].mood;
+          if (mood) head.appendChild(nodeEl('span', 'node-hint', mood));
+          day.appendChild(head);
+          node.days.get(dateKey).forEach(p => day.appendChild(snippetBlock(p, aliasMap, null, key)));
+          linkedSec.appendChild(day);
+        });
+        body.appendChild(linkedSec);
+
+        // Unlinked mentions
+        const unlinked = findUnlinked(node);
+        const unSec = nodeEl('div', 'node-section');
+        const unHead = nodeEl('div', 'node-section-head');
+        unHead.appendChild(nodeEl('h3', 'section-label', `Unlinked mentions · ${unlinked.length} ${unlinked.length === 1 ? 'day' : 'days'}`));
+        if (unlinked.length) {
+          const linkAll = nodeEl('button', 'btn btn-outline btn-sm', 'Link all');
+          linkAll.type = 'button';
+          linkAll.addEventListener('click', () => {
+            const n = linkUnlinkedForNode(node, null);
+            showToast(`Linked on ${n} ${n === 1 ? 'day' : 'days'}.`);
+            renderNodesModal();
+          });
+          unHead.appendChild(linkAll);
+        }
+        unSec.appendChild(unHead);
+        const terms = nodeTerms(node);
+        unSec.appendChild(nodeEl('p', 'node-section-sub', unlinked.length
+          ? `Places where you wrote ${terms.map(t => `“${t}”`).join(' or ')} without brackets. Linking adds [[ ]] around the word in that day's entry.`
+          : (terms.length
+            ? `No plain-text mentions of ${terms.map(t => `“${t}”`).join(' or ')} found.`
+            : 'Names shorter than 3 letters are not searched; add a longer alias to find plain mentions.')));
+        unlinked.forEach(({ dateKey, hits }) => {
+          const day = nodeEl('div', 'node-day');
+          const head = nodeEl('div', 'node-day-head');
+          const dateBtn = nodeEl('button', 'node-day-date', formatLongDate(dateKey));
+          dateBtn.type = 'button';
+          dateBtn.addEventListener('click', () => jumpToDay(dateKey));
+          head.appendChild(dateBtn);
+          const linkBtn = nodeEl('button', 'btn btn-outline btn-sm', 'Link');
+          linkBtn.type = 'button';
+          linkBtn.addEventListener('click', () => {
+            linkUnlinkedForNode(node, dateKey);
+            renderNodesModal();
+          });
+          head.appendChild(linkBtn);
+          day.appendChild(head);
+          hits.forEach(({ p, ranges }) => day.appendChild(snippetBlock(p, aliasMap, ranges, key)));
+          unSec.appendChild(day);
+        });
+        body.appendChild(unSec);
+
+        // Remove (only for nodes with no links left)
+        if (!node.dayCount && nodesMeta[key]) {
+          const row = nodeEl('div', 'node-danger-row');
+          const del = nodeEl('button', 'btn btn-danger btn-sm', 'Delete node');
+          del.type = 'button';
+          del.addEventListener('click', () => {
+            delete nodesMeta[key];
+            saveNodes();
+            nodesView.mode = 'list';
+            renderNodesModal();
+            showToast('Node deleted.');
+          });
+          row.appendChild(del);
+          body.appendChild(row);
+        }
+      }
+
+      /* ---- Chips under the editor ---- */
+      function renderEntryNodeChips() {
+        const wrap = $('journal-node-chips');
+        if (!wrap) return;
+        wrap.textContent = '';
+        if (isOfficeMode()) return;
+        const e = journalMap[currentDateKey] || {};
+        const aliasMap = buildAliasMap();
+        const found = [];
+        [e.morning, e.evening, e.body].forEach(t => {
+          const re = linkRe();
+          let m;
+          while ((m = re.exec(String(t || ''))) !== null) {
+            if (!m[1].trim()) continue;
+            const k = resolveNodeKey(m[1], aliasMap);
+            if (!found.some(f => f.key === k)) found.push({ key: k, name: nodesMeta[k] ? nodesMeta[k].name : cleanNodeName(m[1]) });
+          }
+        });
+        if (!found.length) {
+          const hint = nodeEl('span', 'node-hint');
+          hint.innerHTML = 'Type <code>[[</code> to link a person, book or idea.';
+          wrap.appendChild(hint);
+          return;
+        }
+        wrap.appendChild(nodeEl('span', 'node-chips-label', 'Linked here'));
+        found.forEach(f => {
+          const chip = nodeEl('button', 'node-chip', f.name);
+          chip.type = 'button';
+          chip.title = `Open ${f.name}`;
+          chip.addEventListener('click', () => openNode(f.key));
+          wrap.appendChild(chip);
+        });
+      }
+
+      /* ---- [[ autocomplete in the journal editor ---- */
+      function getCaretCoords(ta, pos) {
+        const div = document.createElement('div');
+        const cs = getComputedStyle(ta);
+        ['boxSizing', 'width', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight',
+          'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth',
+          'borderBottomWidth', 'borderLeftWidth', 'textTransform', 'wordSpacing', 'tabSize'].forEach(p => { div.style[p] = cs[p]; });
+        div.style.position = 'absolute';
+        div.style.visibility = 'hidden';
+        div.style.whiteSpace = 'pre-wrap';
+        div.style.overflowWrap = 'break-word';
+        div.style.top = '0';
+        div.style.left = '-9999px';
+        div.textContent = ta.value.slice(0, pos);
+        const span = document.createElement('span');
+        span.textContent = ta.value.slice(pos) || '.';
+        div.appendChild(span);
+        document.body.appendChild(div);
+        const coords = { top: span.offsetTop, left: span.offsetLeft, lineHeight: parseFloat(cs.lineHeight) || 30 };
+        document.body.removeChild(div);
+        return coords;
+      }
+
+      function closeNodeSuggest() {
+        suggestState = { open: false, items: [], index: 0, start: -1 };
+        const box = $('node-suggest');
+        if (box) {
+          box.classList.add('is-hidden');
+          box.textContent = '';
+        }
+      }
+
+      function drawNodeSuggest() {
+        const box = $('node-suggest');
+        if (!box) return;
+        box.textContent = '';
+        suggestState.items.forEach((item, i) => {
+          const btn = nodeEl('button', 'node-suggest-item' + (i === suggestState.index ? ' is-active' : ''));
+          btn.type = 'button';
+          btn.setAttribute('role', 'option');
+          btn.appendChild(nodeEl('span', '', item.create ? `+ New: ${item.name}` : item.name));
+          if (!item.create) {
+            btn.appendChild(nodeEl('span', 'node-suggest-meta', item.dayCount ? `${item.dayCount}d` : 'new'));
+          }
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            acceptNodeSuggest(i);
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function updateNodeSuggest() {
+        const ta = $('journal-body');
+        if (!ta || isOfficeMode()) return closeNodeSuggest();
+        const pos = ta.selectionStart;
+        if (pos !== ta.selectionEnd) return closeNodeSuggest();
+        const m = /\[\[([^\[\]\n]{0,60})$/.exec(ta.value.slice(0, pos));
+        if (!m) return closeNodeSuggest();
+        const query = m[1];
+        const q = query.trim().toLowerCase();
+        const built = buildNodeIndex();
+        let items = Array.from(built.index.values()).filter(n => {
+          if (!q) return true;
+          if (n.name.toLowerCase().includes(q)) return true;
+          const meta = nodesMeta[n.key];
+          return Boolean(meta && meta.aliases.some(a => a.toLowerCase().includes(q)));
+        });
+        items.sort((a, b) => {
+          const as = q && a.name.toLowerCase().startsWith(q) ? 0 : 1;
+          const bs = q && b.name.toLowerCase().startsWith(q) ? 0 : 1;
+          return as - bs || (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name);
+        });
+        items = items.slice(0, 7).map(n => ({ name: n.name, dayCount: n.dayCount }));
+        if (q && !built.aliasMap.has(nodeKey(query)) && !built.index.has(nodeKey(query))) {
+          items.push({ create: true, name: cleanNodeName(query) });
+        }
+        if (!items.length) return closeNodeSuggest();
+
+        suggestState = { open: true, items, index: 0, start: pos - query.length - 2 };
+        drawNodeSuggest();
+        const box = $('node-suggest');
+        const c = getCaretCoords(ta, suggestState.start);
+        const wrapWidth = ta.parentElement ? ta.parentElement.clientWidth : 600;
+        box.style.top = `${ta.offsetTop + c.top + c.lineHeight + 2}px`;
+        box.style.left = `${Math.max(0, Math.min(c.left, wrapWidth - 264))}px`;
+        box.classList.remove('is-hidden');
+      }
+
+      function acceptNodeSuggest(i) {
+        const ta = $('journal-body');
+        const item = suggestState.items[i];
+        if (!ta || !item || suggestState.start < 0) return closeNodeSuggest();
+        const pos = ta.selectionStart;
+        const after = ta.value.slice(pos);
+        const skip = after.startsWith(']]') ? 2 : 0;
+        ta.value = ta.value.slice(0, suggestState.start) + '[[' + item.name + ']]' + after.slice(skip);
+        const caret = suggestState.start + item.name.length + 4;
+        closeNodeSuggest();
+        ta.focus();
+        ta.setSelectionRange(caret, caret);
+        autoExpandJournal();
+        handleJournalChange();
+      }
+
+      function handleSuggestKeydown(e) {
+        if (!suggestState.open) return;
+        const n = suggestState.items.length;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          suggestState.index = (suggestState.index + 1) % n;
+          drawNodeSuggest();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          suggestState.index = (suggestState.index - 1 + n) % n;
+          drawNodeSuggest();
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          acceptNodeSuggest(suggestState.index);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeNodeSuggest();
         }
       }
 
@@ -3289,6 +4467,10 @@
           }
           const active = document.activeElement;
           if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+            return;
+          }
+          if (isNodesModalOpen()) {
+            closeNodesModal();
             return;
           }
           const modal = $('settings-modal');
@@ -3400,6 +4582,30 @@
         on('journal-body', 'input', () => {
           autoExpandJournal();
           handleJournalChange();
+          updateNodeSuggest();
+        });
+        on('journal-body', 'keydown', handleSuggestKeydown);
+        on('journal-body', 'click', updateNodeSuggest);
+        on('journal-body', 'keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') updateNodeSuggest();
+        });
+        on('journal-body', 'blur', () => setTimeout(closeNodeSuggest, 150));
+
+        // Nodes & Backlinks
+        on('btn-nodes', 'click', openNodesModal);
+        on('btn-close-nodes', 'click', closeNodesModal);
+        on('btn-nodes-back', 'click', () => {
+          nodesView.mode = 'list';
+          renderNodesModal();
+        });
+        on('nodes-modal', 'click', (e) => {
+          if (e.target === $('nodes-modal')) closeNodesModal();
+        });
+        on('nodes-modal', 'keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            closeNodesModal();
+          }
         });
         on('btn-prompt', 'click', () => {
           if (isOfficeMode()) return;
@@ -3467,7 +4673,9 @@
             journalMap = savedJournal && typeof savedJournal === 'object' ? savedJournal : {};
           } else {
             journalMap = {};
+            closeNodesModal();
           }
+          loadNodes();
           applyOfficeMode();
           navigateToDate(currentDateKey);
           renderQuickNotes();
