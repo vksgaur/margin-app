@@ -620,6 +620,48 @@
       gap: 9px;
     }
 
+    .task-drag-handle {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 21px;
+      margin-left: -4px;
+      margin-right: -4px;
+      color: var(--text-muted);
+      opacity: 0.35;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .task-item:hover .task-drag-handle {
+      opacity: 0.85;
+    }
+
+    @media (hover: none) {
+      .task-drag-handle {
+        opacity: 0.6;
+        width: 20px;
+      }
+    }
+
+    .task-item.is-dragging {
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      z-index: 5;
+    }
+
+    body.is-task-dragging,
+    body.is-task-dragging * {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grabbing !important;
+    }
+
     .task-checkbox {
       width: 17px;
       height: 17px;
@@ -1726,7 +1768,7 @@
     </main>
 
     <footer class="app-footer">
-      Margin v1.4.0 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
+      Margin v1.4.1 &middot; Zero external dependencies &middot; Journal is 100% local to this browser
     </footer>
   </div>
 
@@ -2162,7 +2204,8 @@
           done: Boolean(t.done),
           starred: Boolean(t.starred !== undefined ? t.starred : t.focus),
           updatedAt: Number(t.updatedAt) || now,
-          deleted: Boolean(t.deleted)
+          deleted: Boolean(t.deleted),
+          order: Number.isFinite(Number(t.order)) && t.order !== null && t.order !== '' ? Number(t.order) : null
         };
       }
 
@@ -2473,10 +2516,78 @@
           }
           // Default 'focus' (and within 'tag' groups)
           if (a.task.done !== b.task.done) return a.task.done ? 1 : -1;
+          // Your drag-and-drop order wins once you have arranged a day
+          const ao = a.task.order, bo = b.task.order;
+          if (ao !== null && bo !== null && a.dateKey === b.dateKey) return ao - bo;
+          if ((ao !== null) !== (bo !== null) && a.dateKey === b.dateKey) return ao !== null ? -1 : 1;
           if (a.task.starred !== b.task.starred) return a.task.starred ? -1 : 1;
           if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
           return a.task.updatedAt - b.task.updatedAt;
         });
+      }
+
+      /* ---- Drag to reorder (Focus First view of a single day) ---- */
+      function isManualOrderEnabled() {
+        return sortMode === 'focus' && !activeTagFilter && editingTaskId === null;
+      }
+
+      function startTaskDrag(e, li, dateKey) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const list = $('task-list');
+        const handle = e.currentTarget;
+        if (!list || !handle) return;
+        li.classList.add('is-dragging');
+        document.body.classList.add('is-task-dragging');
+        let moved = false;
+
+        const onMove = (ev) => {
+          const y = ev.clientY;
+          const siblings = Array.from(list.querySelectorAll('.task-item')).filter(x => x !== li);
+          let before = null;
+          for (const sib of siblings) {
+            const r = sib.getBoundingClientRect();
+            if (y < r.top + r.height / 2) {
+              before = sib;
+              break;
+            }
+          }
+          if (before) {
+            if (li.nextElementSibling !== before) {
+              list.insertBefore(li, before);
+              moved = true;
+            }
+          } else if (list.lastElementChild !== li) {
+            list.appendChild(li);
+            moved = true;
+          }
+        };
+
+        const onUp = () => {
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          document.removeEventListener('pointercancel', onUp);
+          li.classList.remove('is-dragging');
+          document.body.classList.remove('is-task-dragging');
+          if (!moved) return;
+          const ids = Array.from(list.querySelectorAll('.task-item')).map(x => x.dataset.taskId);
+          const dayList = getActiveTasks(dateKey);
+          const now = Date.now();
+          ids.forEach((id, i) => {
+            const t = dayList.find(x => x.id === id);
+            if (t && t.order !== i) {
+              t.order = i;
+              t.updatedAt = now;
+            }
+          });
+          saveTodos(true);
+          renderTasks();
+        };
+
+        // Listen on the document: moving the row in the DOM drops pointer capture
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
       }
 
       function buildTaskElement(task, dateKey, showDatePill) {
@@ -2574,6 +2685,17 @@
             editInput.setSelectionRange(editInput.value.length, editInput.value.length);
           }, 0);
           return li;
+        }
+
+        li.dataset.taskId = task.id;
+        let dragHandle = null;
+        if (isManualOrderEnabled()) {
+          dragHandle = document.createElement('span');
+          dragHandle.className = 'task-drag-handle';
+          dragHandle.title = 'Drag to reorder';
+          dragHandle.setAttribute('aria-hidden', 'true');
+          dragHandle.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
+          dragHandle.addEventListener('pointerdown', (e) => startTaskDrag(e, li, dateKey));
         }
 
         const contentCol = document.createElement('div');
@@ -2690,6 +2812,7 @@
         });
         actions.appendChild(delBtn);
 
+        if (dragHandle) rowMain.append(dragHandle);
         rowMain.append(cb, contentCol, actions);
         li.appendChild(rowMain);
 
@@ -3031,8 +3154,15 @@
       function autoExpandJournal() {
         const el = $('journal-body');
         if (!el) return;
+        // Shrinking the box to measure it can shorten the page and make the browser
+        // scroll; hold the page height and scroll position steady while measuring.
+        const wrap = el.parentElement;
+        const scrollY = window.scrollY;
+        if (wrap) wrap.style.minHeight = el.offsetHeight + 'px';
         el.style.height = 'auto';
         el.style.height = Math.max(320, el.scrollHeight) + 'px';
+        if (wrap) wrap.style.minHeight = '';
+        if (window.scrollY !== scrollY) window.scrollTo(window.scrollX, scrollY);
       }
 
       function updateWordCount() {
@@ -3171,12 +3301,14 @@
             byId.set(t.id, t);
           });
 
+          // Reuse the local objects (updated in place) so the task rows already on
+          // screen keep pointing at the live data after a sync.
           localList.forEach(raw => {
             const t = normalizeTask(raw);
             const prev = byId.get(t.id);
-            if (!prev || t.updatedAt >= prev.updatedAt) {
-              byId.set(t.id, t);
-            }
+            const winner = (!prev || t.updatedAt >= prev.updatedAt) ? t : prev;
+            Object.keys(raw).forEach(k => { if (!(k in winner)) delete raw[k]; });
+            byId.set(t.id, Object.assign(raw, winner));
           });
 
           const list = Array.from(byId.values());
@@ -3195,9 +3327,9 @@
         (Array.isArray(localList) ? localList : []).forEach(raw => {
           const n = normalizeQuickNote(raw);
           const prev = byId.get(n.id);
-          if (!prev || n.updatedAt >= prev.updatedAt) {
-            byId.set(n.id, n);
-          }
+          const winner = (!prev || n.updatedAt >= prev.updatedAt) ? n : prev;
+          Object.keys(raw).forEach(k => { if (!(k in winner)) delete raw[k]; });
+          byId.set(n.id, Object.assign(raw, winner));
         });
         return Array.from(byId.values());
       }
